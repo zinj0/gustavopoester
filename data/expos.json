@@ -1,5 +1,22 @@
 [
   {
+    "id": "salon-palos",
+    "title": "SALON PALOS",
+    "year": "2026",
+    "location": "Palos 640, La Boca, Buenos Aires",
+    "flyer": "../images/expos/SALON PALOS/FLYER.png",
+    "flyerColor": "#405493",
+    "description": {
+      "pt": "",
+      "es": "",
+      "en": ""
+    },
+    "media": [],
+    "category": "collective",
+    "date": "2026-11-20",
+    "externalUrl": "https://www.instagram.com/p/DgXrhpMEcRO/?img_index=6"
+  },
+  {
     "id": "disparate",
     "title": "Disparate",
     "year": "2026",

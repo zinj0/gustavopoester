@@ -326,11 +326,17 @@ a.menu-title{
     height:var(--topbar-height);
     background:white;
 
-    display:flex;
+    display:var(--topbar-display, flex);
     align-items:center;
 
     overflow:hidden;
     border-bottom: 1px solid #ddd;
+}
+
+/* Para reativar o letreiro em todas as páginas, remova este bloco. */
+:root{
+    --topbar-height:0px;
+    --topbar-display:none;
 }
 
 .marquee{
@@ -456,7 +462,7 @@ body{
 }
 
 .hero{
-    height:calc(100vh - 45px);
+    height:calc(100vh - var(--topbar-height));
 }
 
 .hero video{
@@ -668,7 +674,7 @@ body{
 
 .bio-page{
     grid-template-columns:1fr;
-    min-height:calc(100vh - 45px);
+    min-height:calc(100vh - var(--topbar-height));
 }
 
 .bio-image{
