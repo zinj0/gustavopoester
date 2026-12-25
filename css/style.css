@@ -1268,24 +1268,8 @@ body{
     color:#555;
     text-align:right;
 }
-.expo-controls{
-    display:flex;
-    justify-content:flex-end;
-    margin:4px var(--expo-inset);
-}
-.expo-controls button{
-    display:grid;
-    place-items:center;
-    background:none;
-    border:0;
-    width:44px;
-    height:44px;
-    cursor:pointer;
-    color:inherit;
-}
-.expo-controls button:disabled{color:#bbb;cursor:default}
-.expo-controls button:hover:enabled{background:#f4f4f4}
 .expo-strip{
+    margin-top:16px;
     position:relative;
     display:flex;
     gap:12px;

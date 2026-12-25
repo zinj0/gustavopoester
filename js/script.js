@@ -180,8 +180,6 @@ const sharedTranslations = {
         readMore: "Ler mais",
         readLess: "Ler menos",
         exhibitionReview: "Crítica",
-        previousMedia: "Imagem anterior",
-        nextMedia: "Próxima imagem",
         collectiveExhibitions: "Exposições coletivas",
         imageCreditsPrefix: "Imagens:",
         expoGalleryLabel: "Galeria da exposição",
@@ -240,8 +238,6 @@ const sharedTranslations = {
         readLess: "Leer menos",
         exhibitionReview: "Crítica",
         reviewTranslation: "Traducción libre del portugués",
-        previousMedia: "Imagen anterior",
-        nextMedia: "Imagen siguiente",
         collectiveExhibitions: "Exposiciones colectivas",
         imageCreditsPrefix: "Imágenes:",
         expoGalleryLabel: "Galería de la exposición",
@@ -300,8 +296,6 @@ const sharedTranslations = {
         readLess: "Read less",
         exhibitionReview: "Review",
         reviewTranslation: "Freely translated from Portuguese",
-        previousMedia: "Previous image",
-        nextMedia: "Next image",
         collectiveExhibitions: "Group exhibitions",
         imageCreditsPrefix: "Images:",
         expoGalleryLabel: "Exhibition gallery",
@@ -893,10 +887,6 @@ function updateFeaturedExpo(feature) {
     credits.hidden = !localizedText(expo.credits);
     credits.textContent = credits.hidden ? "" : t.imageCreditsPrefix + " " + localizedText(expo.credits);
     feature.querySelector(".expo-strip").setAttribute("aria-label", t.expoGalleryLabel + ": " + title);
-    feature.querySelectorAll(".expo-controls button").forEach(button => {
-        button.title = button.dataset.step === "1" ? t.nextMedia : t.previousMedia;
-        button.setAttribute("aria-label", button.title + ": " + title);
-    });
     feature.querySelectorAll(".expo-strip button").forEach(button => {
         const caption = localizedText(button.media.alt) || plainExpoCaption(expo);
         button.setAttribute("aria-label", t.enlargeMedia + ": " + caption);
@@ -968,7 +958,6 @@ function animateExpoStrip(strip, direction) {
             frame = requestAnimationFrame(tick);
         }
     }).observe(strip);
-    return manualScroll;
 }
 
 function buildFeaturedExpo(expo) {
@@ -998,13 +987,6 @@ function buildFeaturedExpo(expo) {
 
     const strip = feature.querySelector(".expo-strip");
     const media = [{type:"image", src:expo.flyer}, ...expo.media].filter(item => item.src);
-    const controls = feature.querySelectorAll(".expo-controls button");
-    const pauseScroll = animateExpoStrip(strip, expo.id === "el-entierro" ? -1 : 1);
-
-    function updateControls() {
-        controls[0].disabled = strip.scrollLeft <= 1;
-        controls[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
-    }
 
     media.forEach(entry => {
         const button = buildExpoMediaItem(entry, expo, true);
@@ -1013,25 +995,7 @@ function buildFeaturedExpo(expo) {
         button.expoData = expo;
         strip.appendChild(button);
     });
-    controls.forEach(button => {
-        button.addEventListener("click", () => {
-            pauseScroll();
-            const forward = button.dataset.step === "1";
-            const items = Array.from(strip.children);
-            if (!forward) items.reverse();
-            const target = items.find(item => forward
-                ? item.offsetLeft > strip.scrollLeft + 2
-                : item.offsetLeft < strip.scrollLeft - 2);
-            strip.scrollTo({
-                left:target?.offsetLeft ?? (forward ? strip.scrollWidth : 0),
-                behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
-            });
-        });
-    });
-    strip.addEventListener("scroll", updateControls, {passive:true});
-    const observer = new ResizeObserver(updateControls);
-    observer.observe(strip);
-    for (const item of strip.children) observer.observe(item);
+    animateExpoStrip(strip, expo.id === "el-entierro" ? -1 : 1);
     updateFeaturedExpo(feature);
     return feature;
 }
