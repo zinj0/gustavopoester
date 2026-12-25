@@ -1684,6 +1684,8 @@ nav{
 .home-page .languages,
 .bio-page-shell .contact-buttons,
 .candles-shell .contact-buttons,
+.expos-shell .contact-buttons,
+.expos-shell .languages,
 .works-page-shell .contact-buttons,
 .works-page-shell .languages{
     padding:7px 10px;
