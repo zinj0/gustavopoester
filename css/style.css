@@ -356,7 +356,7 @@ a.menu-title{
 }
 
 @keyframes page-enter{
-    from{opacity:0;transform:translateY(7px)}
+    from{opacity:0;transform:translateY(-7px)}
     to{opacity:1;transform:none}
 }
 
@@ -441,6 +441,25 @@ a.menu-title{
 .hero{
     flex:1;
     overflow:hidden;
+}
+
+@media(prefers-reduced-motion:no-preference){
+    @supports (mask-image:radial-gradient(circle, black, transparent)){
+        .home-page .content{animation:none}
+        .home-page .hero{
+            --iris-mask:radial-gradient(circle closest-side, black 65%, transparent 100%);
+            mask-position:center;
+            mask-repeat:no-repeat;
+            mask-size:220vmax 220vmax;
+            animation:studio-iris 650ms cubic-bezier(.3,0,.55,1);
+        }
+    }
+}
+
+/* A máscara só existe durante a abertura e o fechamento. */
+@keyframes studio-iris{
+    from,to{mask-image:var(--iris-mask)}
+    from{mask-size:0 0}
 }
 
 .hero video{

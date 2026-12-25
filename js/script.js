@@ -48,6 +48,23 @@ document.addEventListener("click", (e) => {
 const pageContent = document.querySelector("main.content");
 let pageExit;
 
+function animatePageExit() {
+    const timing = {duration:200, easing:"ease-in", fill:"forwards"};
+    const hero = pageContent.querySelector(".hero");
+    const style = hero && getComputedStyle(hero);
+    const maskImage = style?.getPropertyValue("--iris-mask");
+
+    if (maskImage) {
+        // Se o clique vier durante a abertura, fechar a partir do tamanho atual.
+        return hero.animate([
+            {maskImage, maskSize:style.maskSize},
+            {maskImage, maskSize:"0px 0px"}
+        ], timing);
+    }
+
+    return pageContent.animate([{opacity:0, transform:"translateY(-7px)"}], timing);
+}
+
 document.querySelectorAll(".sidebar a").forEach(link => {
 
     link.addEventListener("click", event => {
@@ -65,15 +82,13 @@ document.querySelectorAll(".sidebar a").forEach(link => {
 
         event.preventDefault();
         if (pageExit) return;
-        pageExit = pageContent.animate([{opacity:0}], {
-            duration:200, easing:"ease-in", fill:"forwards"
-        });
+        pageExit = animatePageExit();
         pageExit.onfinish = () => window.location.assign(link.href);
     });
 
 });
 
-// Ao voltar pelo histórico, a página pode ser restaurada ainda transparente.
+// Ao voltar pelo histórico, desfazer a saída da página restaurada.
 window.addEventListener("pageshow", event => {
     if (!event.persisted) return;
     pageExit?.cancel();
