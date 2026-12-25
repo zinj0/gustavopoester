@@ -159,6 +159,7 @@ const sharedTranslations = {
         marqueeSalonPalos: "Salon Palos (Palos 640, La Boca, Buenos Aires/AR) - abertura 20.11",
         copyright: "© Gustavo Poester. Todos os direitos reservados. Reprodução proibida sem autorização.",
         filters: "Filtros",
+        noWorks: "Nenhuma obra com esses filtros.",
         filterYear: "Ano:",
         filterBackground: "Fundo:",
         filterMagenta: "Magenta",
@@ -215,6 +216,7 @@ const sharedTranslations = {
         marqueeSalonPalos: "Salon Palos (Palos 640, La Boca, Buenos Aires/AR) - inauguración 20.11",
         copyright: "© Gustavo Poester. Todos los derechos reservados. Prohibida la reproducción sin autorización.",
         filters: "Filtros",
+        noWorks: "No hay obras con estos filtros.",
         filterYear: "Año:",
         filterBackground: "Fondo:",
         filterMagenta: "Magenta",
@@ -272,6 +274,7 @@ const sharedTranslations = {
         marqueeSalonPalos: "Salon Palos (Palos 640, La Boca, Buenos Aires/AR) - opening 20.11",
         copyright: "© Gustavo Poester. All rights reserved. Reproduction prohibited without authorization.",
         filters: "Filters",
+        noWorks: "No works match these filters.",
         filterYear: "Year:",
         filterBackground: "Background:",
         filterMagenta: "Magenta",
@@ -989,7 +992,36 @@ if (exposGrid && window.exposCatalog) {
 
 }
 
-const filterInputs = document.querySelectorAll(".filters-menu input[type='checkbox']");
+const filterInputs = document.querySelectorAll(".works-toolbar input[data-filter]");
+const extraFilters = document.querySelector(".works-filters");
+const emptyWorks = document.querySelector(".works-empty");
+
+if (extraFilters) {
+    const button = extraFilters.querySelector(".filters-button");
+    const setOpen = open => button.setAttribute("aria-expanded", String(open));
+
+    extraFilters.addEventListener("pointerenter", event => {
+        if (event.pointerType === "mouse") setOpen(true);
+    });
+    extraFilters.addEventListener("pointerleave", event => {
+        if (event.pointerType === "mouse") setOpen(false);
+    });
+    button.addEventListener("click", event => {
+        if (event.pointerType === "mouse" && button.matches(":hover")) return;
+        setOpen(button.getAttribute("aria-expanded") !== "true");
+    });
+    extraFilters.addEventListener("focusout", event => {
+        if (!extraFilters.contains(event.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener("click", event => {
+        if (!extraFilters.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || button.getAttribute("aria-expanded") !== "true") return;
+        if (extraFilters.contains(document.activeElement)) button.focus();
+        setOpen(false);
+    });
+}
 
 function selectedFilters() {
 
@@ -1015,60 +1047,54 @@ function selectedFilters() {
 
 }
 
-function applyWorkFilters() {
+function renderWorkFilters() {
+    const filters = Object.entries(selectedFilters());
+    let hasMatches = false;
 
-    const filters = selectedFilters();
-    const cards = document.querySelectorAll(".work-card");
-
-    cards.forEach(card => {
-
-        const shouldShow = Object.entries(filters).every(([filterName, values]) => {
-
-            if (!values.length) return true;
-
-            return values.includes(normalizeFilterValue(card.dataset[filterName]));
-
-        });
-
-        const isHidden = card.classList.contains("is-hidden");
-
-        if (shouldShow && isHidden) {
-
-            card.classList.remove("is-hidden");
-            card.classList.add("is-entering");
-
-            requestAnimationFrame(() => {
-
-                requestAnimationFrame(() => {
-
-                    card.classList.remove("is-entering");
-
-                });
-
-            });
-
-        }
-
-        if (!shouldShow && !isHidden) {
-
-            card.classList.add("is-leaving");
-
-            window.setTimeout(() => {
-
-                card.classList.add("is-hidden");
-                card.classList.remove("is-leaving");
-
-            }, 180);
-
-        }
-
+    workCards.forEach(card => {
+        const matches = filters.every(([name, values]) =>
+            values.includes(normalizeFilterValue(card.dataset[name]))
+        );
+        card.classList.toggle("is-hidden", !matches);
+        if (matches) hasMatches = true;
     });
 
+    emptyWorks.hidden = hasMatches;
+    worksPage.scrollTop = 0;
+}
+
+let filterExit;
+
+function applyWorkFilters() {
+    // Cliques durante a saída serão incluídos na mesma atualização da grade.
+    if (filterExit) return;
+    if (!worksGrid.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        renderWorkFilters();
+        return;
+    }
+
+    const hidden = {opacity:0, transform:"translateY(-7px)"};
+    worksGrid.inert = true;
+    filterExit = worksGrid.animate([hidden], {duration:200, easing:"ease-in", fill:"forwards"});
+    filterExit.onfinish = () => {
+        renderWorkFilters();
+        filterExit.cancel();
+        filterExit = null;
+        worksGrid.inert = false;
+        worksGrid.animate([hidden, {opacity:1, transform:"none"}], {duration:350, easing:"ease-out"});
+    };
 }
 
 filterInputs.forEach(input => {
 
-    input.addEventListener("change", applyWorkFilters);
+    input.addEventListener("change", () => {
+        if (input.dataset.filter === "series" && input.checked) {
+            filterInputs.forEach(other => {
+                if (other.dataset.filter === "series" && other !== input) other.checked = false;
+            });
+        }
+        applyWorkFilters();
+    });
 
 });
 
