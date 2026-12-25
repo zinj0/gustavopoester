@@ -35,11 +35,13 @@ document.addEventListener("click", (e) => {
 });
 
 
-/* Fecha ao clicar em um link */
+/* Anima apenas o conteúdo ao navegar pelo menu. */
+const pageContent = document.querySelector("main.content");
+let pageExit;
 
 document.querySelectorAll(".sidebar a").forEach(link => {
 
-    link.addEventListener("click", () => {
+    link.addEventListener("click", event => {
 
         if (window.innerWidth <= 820) {
 
@@ -47,8 +49,26 @@ document.querySelectorAll(".sidebar a").forEach(link => {
 
         }
 
+        if (!link.matches(".logo, nav a") || event.defaultPrevented ||
+            event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+            link.target || link.hasAttribute("download") || link.href === window.location.href ||
+            !pageContent?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        event.preventDefault();
+        if (pageExit) return;
+        pageExit = pageContent.animate([{opacity:0}], {
+            duration:200, easing:"ease-in", fill:"forwards"
+        });
+        pageExit.onfinish = () => window.location.assign(link.href);
     });
 
+});
+
+// Ao voltar pelo histórico, a página pode ser restaurada ainda transparente.
+window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    pageExit?.cancel();
+    pageExit = null;
 });
 
 

@@ -349,6 +349,17 @@ a.menu-title{
     padding-top:var(--topbar-height);
 }
 
+@media(prefers-reduced-motion:no-preference){
+    .content{
+        animation:page-enter 350ms ease-out;
+    }
+}
+
+@keyframes page-enter{
+    from{opacity:0;transform:translateY(7px)}
+    to{opacity:1;transform:none}
+}
+
 
 /* ==========================
    TOPBAR
