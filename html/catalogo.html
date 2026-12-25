@@ -21,12 +21,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://www.gustavopoester.com/images/outros/social-share.jpeg">
 
-    <!-- Fonte (substituir pela Acumin Variable quando estiver hospedada) -->
-    <link rel="preconnect" href="https://api.fontshare.com">
-    <link href="https://api.fontshare.com/v2/css?f[]=archivo@300,400,500&display=swap" rel="stylesheet">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../css/style.css?v=topbar-hidden-8">
+    <link rel="stylesheet" href="../css/style.css?v=mono-1">
 
     <!-- Ícones -->
     <script src="https://kit.fontawesome.com/6c59f4f0c8.js" crossorigin="anonymous"></script>
@@ -95,6 +92,15 @@
 
                         </a>
 
+                    </li>
+
+                    <li class="shop-menu" hidden>
+                        <button class="menu-title" type="button" aria-expanded="false" aria-controls="shopOptions" data-i18n="shop">Loja</button>
+                        <span class="menu-title" data-i18n="shop">Loja</span>
+                        <ul id="shopOptions" class="shop-options">
+                            <li><a href="prints.html" data-i18n="prints">Prints</a></li>
+                            <li><a href="velas.html" data-i18n="seriesCandles">Velas</a></li>
+                        </ul>
                     </li>
 
                 </ul>
@@ -208,8 +214,9 @@
                         <fieldset>
                             <legend data-i18n="filterSeries">Série:</legend>
                             <label><input type="checkbox" data-filter="series" value="Tortas"> <span data-i18n="seriesCakes">Tortas</span></label>
-                            <label><input type="checkbox" data-filter="series" value="Velas"> <span data-i18n="seriesCandles">Velas</span></label>
                             <label><input type="checkbox" data-filter="series" value="Palhaços"> <span data-i18n="seriesClowns">Palhaços</span></label>
+                            <label><input type="checkbox" data-filter="series" value="Carrosséis"> <span data-i18n="seriesCarousels">Carrosséis</span></label>
+                            <label><input type="checkbox" data-filter="series" value="Entranhas"> <span data-i18n="seriesEntrails">Entranhas</span></label>
                             <label><input type="checkbox" data-filter="series" value="Enterro"> <span data-i18n="seriesBurialShort">Enterro</span></label>
                             <label><input type="checkbox" data-filter="series" value="Merengues"> <span data-i18n="seriesMeringues">Merengues</span></label>
                             <label><input type="checkbox" data-filter="series" value="Globos"> <span data-i18n="seriesGlobes">Globos</span></label>
@@ -220,12 +227,6 @@
                             <legend data-i18n="filterOrientation">Orientação:</legend>
                             <label><input type="checkbox" data-filter="orientation" value="vertical"> <span data-i18n="vertical">Vertical</span></label>
                             <label><input type="checkbox" data-filter="orientation" value="horizontal"> <span data-i18n="horizontal">Horizontal</span></label>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend data-i18n="filterSpatiality">Espacialidade:</legend>
-                            <label><input type="checkbox" data-filter="spatiality" value="pintura"> <span data-i18n="painting">Pintura</span></label>
-                            <label><input type="checkbox" data-filter="spatiality" value="escultura"> <span data-i18n="sculpture">Escultura</span></label>
                         </fieldset>
 
                         <fieldset>
@@ -307,8 +308,8 @@
 
     <!-- JS -->
 
-    <script src="../data/obras.js"></script>
-    <script src="../js/script.js?v=marquee-fill-4"></script>
+    <script src="../data/obras.js?v=acervo-6"></script>
+    <script src="../js/script.js?v=obras-102"></script>
 
 </body>
 

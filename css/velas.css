@@ -1,0 +1,167 @@
+.candles-page{
+    flex:1;
+    overflow-y:auto;
+    display:grid;
+    grid-template-columns:min(46%,calc((100vh - var(--nav-height) - var(--topbar-height)) * .8)) minmax(0,1fr);
+    align-items:center;
+}
+
+.candles-frame{
+    position:relative;
+    width:100%;
+    align-self:stretch;
+    overflow:hidden;
+    min-width:0;
+}
+
+.candles-film{
+    position:absolute;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:50% 50%;
+    filter:url(#candle-white-balance);
+    transform:scale(1.14);
+}
+
+.candles-heading{
+    align-self:start;
+    width:min(84%,600px);
+    margin:clamp(14px,3vh,36px) 0 0 clamp(44px,5.5vw,96px);
+}
+
+.candles-heading h1{
+    font-size:1.8125rem;
+    font-weight:300;
+    margin-bottom:8px;
+}
+
+.candles-heading p{
+    color:#555;
+    font-size:.8125rem;
+    font-weight:300;
+    line-height:1.55;
+}
+
+.candles-prices{
+    font-size:.9375rem;
+    --max-height:clamp(70px,14.5vh,140px);
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    margin-top:28px;
+    text-align:center;
+}
+
+.candles-prices > div{
+    display:grid;
+    grid-row:span 2;
+    grid-template-rows:subgrid;
+    padding-inline:6px;
+}
+
+.candles-prices > div + div{border-left:1px solid #ddd}
+.candle-small{--scale:.4}
+.candle-custom{--scale:1}
+
+.candles-prices svg{
+    display:block;
+    height:calc(var(--max-height) * var(--scale,.8));
+    width:auto;
+    margin:calc(var(--max-height) * (1 - var(--scale,.8))) auto 16px;
+    overflow:visible;
+}
+
+.candles-prices path{
+    fill:none;
+    stroke:#171616;
+    stroke-width:.9px;
+    vector-effect:non-scaling-stroke;
+}
+
+.candles-prices dt{font-weight:500}
+.candles-prices a{
+    display:inline-block;
+    padding-block:10px 14px;
+    color:#555;
+    font-size:.875rem;
+    text-decoration:underline;
+    text-decoration-color:#bbb;
+    text-underline-offset:4px;
+}
+.candles-prices a:hover{color:#111;text-decoration-color:currentColor}
+
+@media(min-width:821px){
+    .candles-frame{
+        position:sticky;
+        top:0;
+        align-self:start;
+        height:calc(100vh - var(--nav-height) - var(--topbar-height));
+    }
+    .candles-heading{padding-bottom:76px}
+}
+
+.candle-models{
+    margin-top:32px;
+    padding-top:24px;
+    border-top:1px solid #ddd;
+}
+.candle-models h2{font-size:1.25rem;font-weight:300}
+.candle-model{
+    display:grid;
+    grid-template-columns:36% minmax(0,1fr);
+    align-items:center;
+    gap:clamp(18px,3vw,44px);
+    padding-block:22px;
+}
+.candle-model + .candle-model{border-top:1px solid #ddd}
+.model-preview{background:none;border:0;cursor:zoom-in}
+.model-preview img{display:block;width:100%;height:auto}
+.candle-model h3{font-size:1rem;font-weight:500}
+.candle-model .model-price{margin:8px 0 16px;font-size:.9375rem;color:inherit}
+.candle-model a{
+    display:inline-block;
+    padding-block:10px;
+    font-size:.875rem;
+    text-decoration:underline;
+    text-underline-offset:4px;
+}
+#modelPreview{
+    margin:auto;
+    border:0;
+    padding:0 12px 12px;
+    max-width:96vw;
+    max-height:96dvh;
+}
+#modelPreview::backdrop{background:rgba(255,255,255,.93)}
+#modelPreview button{
+    display:block;
+    margin-left:auto;
+    width:44px;
+    height:44px;
+    background:none;
+    border:none;
+    color:inherit;
+    font-family:inherit;
+    font-size:1.75rem;
+    font-weight:300;
+    cursor:pointer;
+}
+#modelPreview img{display:block;max-width:calc(96vw - 24px);max-height:calc(96dvh - 96px)}
+#modelCaption{margin-top:10px;font-size:.875rem}
+
+@media(max-width:820px){
+    .candles-shell .content{height:100dvh}
+    .candles-page{grid-template-columns:minmax(0,1fr);align-content:start;padding-bottom:36px}
+    .candles-frame{width:min(100%,480px);aspect-ratio:4 / 5;margin-inline:auto}
+    .candles-heading{width:min(calc(100% - 36px),480px);margin:18px auto 0}
+    .candles-heading h1{font-size:1.5rem}
+    .candles-prices{--max-height:clamp(60px,20vw,90px);margin-top:20px}
+    .candles-prices svg{margin-bottom:12px}
+    .candles-prices dt{font-size:.875rem}
+    .candles-prices a{font-size:.8125rem;line-height:1.45}
+    .candle-models{margin-top:18px}
+    .candle-model h3{font-size:.9375rem}
+    .candle-model a{font-size:.8125rem}
+}

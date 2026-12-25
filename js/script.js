@@ -52,6 +52,39 @@ document.querySelectorAll(".sidebar a").forEach(link => {
 });
 
 
+/* No celular, as categorias da loja ficam sempre visíveis no menu. */
+const shopMenu = document.querySelector(".shop-menu");
+const shopButton = shopMenu.querySelector("button");
+
+function setShopOpen(open) {
+    shopButton.setAttribute("aria-expanded", String(open));
+}
+
+shopMenu.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") setShopOpen(true);
+});
+
+shopMenu.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse") setShopOpen(false);
+});
+
+shopButton.addEventListener("click", () => {
+    setShopOpen(shopButton.getAttribute("aria-expanded") !== "true");
+});
+
+shopMenu.addEventListener("focusout", event => {
+    if (!shopMenu.contains(event.relatedTarget)) setShopOpen(false);
+});
+
+document.addEventListener("click", event => {
+    if (!shopMenu.contains(event.target)) setShopOpen(false);
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") setShopOpen(false);
+});
+
+
 /* ===========================
    TROCA DE IDIOMA
 =========================== */
@@ -61,16 +94,19 @@ const sharedTranslations = {
     pt: {
         works: "Obras",
         exhibitions: "Exposições",
+        shop: "Loja",
+        prints: "Prints",
         bio: "Bio",
         seriesCakes: "Tortas",
         seriesCandles: "Velas",
         seriesClowns: "Palhaços",
+        seriesCarousels: "Carrosséis",
         seriesBurial: "O Enterro",
         seriesBurialShort: "Enterro",
         seriesMeringues: "Merengues",
         seriesGlobe: "Globo",
         seriesGlobes: "Globos",
-        seriesBody: "Corpo",
+        seriesEntrails: "Entranhas",
         seriesAngels: "Anjos",
         exhibitionCoreomania: "Coreomania",
         exhibitionEntierro: "Entierro",
@@ -95,11 +131,15 @@ const sharedTranslations = {
         privateCollectionFilter: "Privado",
         artistCollection: "Acervo do artista",
         privateCollection: "Acervo privado",
-        individualExhibitions: "Mostras principais",
-        collectiveExhibitions: "Coletivas",
+        featuredExhibitions: "Principais exposições",
+        exhibitionReview: "Crítica",
+        previousMedia: "Imagem anterior",
+        nextMedia: "Próxima imagem",
+        collectiveExhibitions: "Exposições coletivas",
         imageCreditsPrefix: "Imagens:",
         expoGalleryLabel: "Galeria da exposição",
         openExhibitionGallery: "Abrir galeria da exposição",
+        enlargeMedia: "Ampliar",
         openExternalArticle: "Abrir matéria externa",
         backToTop: "Voltar ao topo",
         openMenu: "Abrir menu",
@@ -110,16 +150,19 @@ const sharedTranslations = {
     es: {
         works: "Obras",
         exhibitions: "Exposiciones",
+        shop: "Tienda",
+        prints: "Prints",
         bio: "Bio",
         seriesCakes: "Tortas",
         seriesCandles: "Velas",
         seriesClowns: "Payasos",
+        seriesCarousels: "Carruseles",
         seriesBurial: "El entierro",
         seriesBurialShort: "Entierro",
         seriesMeringues: "Merengues",
         seriesGlobe: "Globo",
         seriesGlobes: "Globos",
-        seriesBody: "Cuerpo",
+        seriesEntrails: "Entrañas",
         seriesAngels: "Ángeles",
         exhibitionCoreomania: "Coreomania",
         exhibitionEntierro: "Entierro",
@@ -144,11 +187,16 @@ const sharedTranslations = {
         privateCollectionFilter: "Privado",
         artistCollection: "Acervo del artista",
         privateCollection: "Acervo privado",
-        individualExhibitions: "Muestras principales",
-        collectiveExhibitions: "Colectivas",
+        featuredExhibitions: "Principales exposiciones",
+        exhibitionReview: "Crítica",
+        reviewTranslation: "Traducción libre del portugués",
+        previousMedia: "Imagen anterior",
+        nextMedia: "Imagen siguiente",
+        collectiveExhibitions: "Exposiciones colectivas",
         imageCreditsPrefix: "Imágenes:",
         expoGalleryLabel: "Galería de la exposición",
         openExhibitionGallery: "Abrir galería de la exposición",
+        enlargeMedia: "Ampliar",
         openExternalArticle: "Abrir nota externa",
         backToTop: "Volver arriba",
         openMenu: "Abrir menú",
@@ -159,16 +207,19 @@ const sharedTranslations = {
     en: {
         works: "Works",
         exhibitions: "Exhibitions",
+        shop: "Shop",
+        prints: "Prints",
         bio: "Bio",
         seriesCakes: "Cakes",
         seriesCandles: "Candles",
         seriesClowns: "Clowns",
+        seriesCarousels: "Carousels",
         seriesBurial: "The Burial",
         seriesBurialShort: "Burial",
         seriesMeringues: "Meringues",
         seriesGlobe: "Globe",
         seriesGlobes: "Globes",
-        seriesBody: "Body",
+        seriesEntrails: "Entrails",
         seriesAngels: "Angels",
         exhibitionCoreomania: "Coreomania",
         exhibitionEntierro: "Entierro",
@@ -193,11 +244,16 @@ const sharedTranslations = {
         privateCollectionFilter: "Private",
         artistCollection: "Artist collection",
         privateCollection: "Private collection",
-        individualExhibitions: "Main exhibitions",
-        collectiveExhibitions: "Group",
+        featuredExhibitions: "Main exhibitions",
+        exhibitionReview: "Review",
+        reviewTranslation: "Freely translated from Portuguese",
+        previousMedia: "Previous image",
+        nextMedia: "Next image",
+        collectiveExhibitions: "Group exhibitions",
         imageCreditsPrefix: "Images:",
         expoGalleryLabel: "Exhibition gallery",
         openExhibitionGallery: "Open exhibition gallery",
+        enlargeMedia: "Enlarge",
         openExternalArticle: "Open external article",
         backToTop: "Back to top",
         openMenu: "Open menu",
@@ -232,6 +288,12 @@ function changeLanguage(lang) {
 
     currentLang = lang;
     document.documentElement.lang = lang === "en" ? "en" : lang === "es" ? "es" : "pt-BR";
+
+    const portfolio = document.querySelector(".bio-download");
+    if (portfolio) {
+        portfolio.href = `../downloads/gustavo-poester-portfolio-cv-${lang}.pdf`;
+        portfolio.hreflang = document.documentElement.lang;
+    }
 
     const pageTranslations = typeof translations !== "undefined" && translations[lang]
         ? translations[lang]
@@ -560,6 +622,7 @@ function updateWorkLabels() {
 if (worksGrid && window.worksCatalog) {
 
     window.worksCatalog.forEach(work => {
+        if (work.hidden) return;
 
         const card = document.createElement("button");
         const orientationClass = work.orientation === "horizontal"
@@ -651,6 +714,8 @@ function buildExpoLabel(expo) {
 
 function updateExpoLabels() {
 
+    document.querySelectorAll(".expo-feature").forEach(updateFeaturedExpo);
+
     document.querySelectorAll(".expo-card").forEach(card => {
 
         if (!card.expoData) return;
@@ -740,7 +805,113 @@ function buildExpoCard(expo) {
 
 }
 
-function appendExpoGroup(groupKey, items) {
+function updateFeaturedExpo(feature) {
+    const expo = feature.expoData;
+    const t = sharedTranslations[currentLang];
+    const title = expoTitle(expo);
+    feature.querySelector(".expo-title").textContent = title;
+    feature.querySelector(".expo-meta").textContent = [
+        localizedText(expo.artists), expo.year, localizedText(expo.location)
+    ].filter(Boolean).join(" · ");
+    const byline = feature.querySelector(".expo-byline");
+    byline.hidden = !expo.byline;
+    byline.textContent = localizedText(expo.byline);
+    feature.querySelector(".expo-description").textContent = localizedText(expo.description);
+    if (expo.review) {
+        const {url, title, author, publication, quote} = expo.review;
+        const excerpt = feature.querySelector(".expo-quote");
+        excerpt.hidden = false;
+        excerpt.cite = url;
+        excerpt.textContent = "“" + localizedText(quote) + "”";
+        const link = feature.querySelector(".expo-review");
+        link.hidden = false;
+        link.href = url;
+        link.textContent = [t.exhibitionReview + ": " + title, author, publication, t.reviewTranslation].filter(Boolean).join(" · ");
+    }
+    const credits = feature.querySelector(".expo-credits");
+    credits.hidden = !localizedText(expo.credits);
+    credits.textContent = credits.hidden ? "" : t.imageCreditsPrefix + " " + localizedText(expo.credits);
+    feature.querySelector(".expo-strip").setAttribute("aria-label", t.expoGalleryLabel + ": " + title);
+    feature.querySelectorAll(".expo-controls button").forEach(button => {
+        button.title = button.dataset.step === "1" ? t.nextMedia : t.previousMedia;
+        button.setAttribute("aria-label", button.title + ": " + title);
+    });
+    feature.querySelectorAll(".expo-strip button").forEach(button => {
+        const caption = localizedText(button.media.alt) || plainExpoCaption(expo);
+        button.setAttribute("aria-label", t.enlargeMedia + ": " + caption);
+        const image = button.querySelector("img");
+        if (image) image.alt = caption;
+    });
+}
+
+function buildFeaturedExpo(expo) {
+    const feature = document.getElementById("featuredExpo").content.firstElementChild.cloneNode(true);
+    feature.expoData = expo;
+    const header = feature.querySelector(".expo-feature-header");
+    const toggle = header.querySelector(".expo-toggle");
+    const text = header.querySelector(".expo-text");
+    text.id = "expo-text-" + expo.id;
+    toggle.setAttribute("aria-controls", text.id);
+
+    function setExpanded(expanded) {
+        toggle.setAttribute("aria-expanded", String(expanded));
+        text.setAttribute("aria-hidden", String(!expanded));
+    }
+
+    let preview = false;
+    toggle.addEventListener("pointerenter", event => {
+        if (event.pointerType !== "mouse" || toggle.getAttribute("aria-expanded") === "true") return;
+        preview = true;
+        setExpanded(true);
+    });
+    header.addEventListener("pointerleave", () => {
+        if (preview) setExpanded(false);
+        preview = false;
+    });
+    toggle.addEventListener("click", () => {
+        preview = false;
+        setExpanded(toggle.getAttribute("aria-expanded") !== "true");
+    });
+    toggle.addEventListener("keydown", event => {
+        if (event.key === "Escape") setExpanded(false);
+    });
+
+    const strip = feature.querySelector(".expo-strip");
+    const media = [{type:"image", src:expo.flyer}, ...expo.media].filter(item => item.src);
+    const controls = feature.querySelectorAll(".expo-controls button");
+
+    function updateControls() {
+        controls[0].disabled = strip.scrollLeft <= 1;
+        controls[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+    }
+
+    media.forEach(entry => {
+        const button = buildExpoMediaItem(entry, expo, true);
+        button.type = "button";
+        button.media = entry;
+        button.expoData = expo;
+        strip.appendChild(button);
+    });
+    controls.forEach(button => {
+        button.addEventListener("click", () => {
+            const forward = button.dataset.step === "1";
+            const items = Array.from(strip.children);
+            if (!forward) items.reverse();
+            const target = items.find(item => forward
+                ? item.offsetLeft > strip.scrollLeft + 2
+                : item.offsetLeft < strip.scrollLeft - 2);
+            strip.scrollTo({left:target?.offsetLeft ?? (forward ? strip.scrollWidth : 0)});
+        });
+    });
+    strip.addEventListener("scroll", updateControls, {passive:true});
+    const observer = new ResizeObserver(updateControls);
+    observer.observe(strip);
+    for (const item of strip.children) observer.observe(item);
+    updateFeaturedExpo(feature);
+    return feature;
+}
+
+function appendExpoGroup(groupKey, items, buildItem) {
 
     if (!items.length) return;
 
@@ -748,14 +919,17 @@ function appendExpoGroup(groupKey, items) {
     title.className = "expo-section-title";
     title.dataset.i18n = groupKey;
     title.textContent = sharedTranslations[currentLang][groupKey];
-    exposGrid.appendChild(title);
+    const group = document.createElement("section");
+    group.className = groupKey === "featuredExhibitions" ? "expo-main" : "expo-collective";
+    group.appendChild(title);
+    exposGrid.appendChild(group);
 
     items
         .slice()
         .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
         .forEach(expo => {
 
-            exposGrid.appendChild(buildExpoCard(expo));
+            group.appendChild(buildItem(expo));
 
         });
 
@@ -763,11 +937,11 @@ function appendExpoGroup(groupKey, items) {
 
 if (exposGrid && window.exposCatalog) {
 
-    const individualExpos = window.exposCatalog.filter(expo => expo.category === "individual");
-    const collectiveExpos = window.exposCatalog.filter(expo => expo.category !== "individual");
+    const featuredExpos = window.exposCatalog.filter(expo => expo.category !== "collective");
+    const collectiveExpos = window.exposCatalog.filter(expo => expo.category === "collective");
 
-    appendExpoGroup("individualExhibitions", individualExpos);
-    appendExpoGroup("collectiveExhibitions", collectiveExpos);
+    appendExpoGroup("featuredExhibitions", featuredExpos, buildFeaturedExpo);
+    appendExpoGroup("collectiveExhibitions", collectiveExpos, buildExpoCard);
 
 }
 
@@ -967,7 +1141,7 @@ if (workCards.length && workLightbox) {
 
 }
 
-const expoCards = document.querySelectorAll(".expo-card");
+const expoCards = document.querySelectorAll(".expo-card, .expo-strip button");
 const expoLightbox = document.getElementById("expoLightbox");
 const expoLightboxTitle = document.getElementById("expoLightboxTitle");
 const expoLightboxMeta = document.getElementById("expoLightboxMeta");
@@ -989,15 +1163,16 @@ function closeExpoLightbox() {
 
 }
 
-function buildExpoMediaItem(media, expo) {
+function buildExpoMediaItem(media, expo, inline = false) {
 
-    const item = document.createElement("div");
+    const item = document.createElement(inline ? "button" : "div");
     item.className = "expo-gallery-item";
     item.setAttribute("aria-label", localizedText(media.alt) || plainExpoCaption(expo));
 
     if (media.type === "video" && media.src) {
 
         const videoItem = document.createElement("video");
+        if (media.poster) videoItem.poster = encodeImagePath(media.poster);
         videoItem.src = encodeImagePath(media.src);
         videoItem.muted = true;
         videoItem.loop = true;
@@ -1037,7 +1212,7 @@ if (expoCards.length && expoLightbox && expoGallery) {
 
     function scrollExpoGalleryWithWheel(e) {
 
-        if (!expoLightbox.classList.contains("open")) return;
+        if (!expoLightbox.classList.contains("open") || expoGallery.childElementCount < 2) return;
 
         const horizontalDelta = Math.abs(e.deltaX) > 0 ? e.deltaX : 0;
         const verticalDelta = Math.abs(e.deltaY) > 0 ? e.deltaY : 0;
@@ -1073,9 +1248,9 @@ if (expoCards.length && expoLightbox && expoGallery) {
 
             }
 
-            const mediaItems = Array.isArray(expo.media) && expo.media.length
+            const mediaItems = card.media ? [card.media] : (Array.isArray(expo.media) && expo.media.length
                 ? expo.media
-                : [{ type: "image", src: "", color: expo.flyerColor }];
+                : [{ type: "image", src: "", color: expo.flyerColor }]);
 
             expoLightboxTitle.textContent = expoTitle(expo);
             expoLightboxMeta.textContent = [
@@ -1094,6 +1269,7 @@ if (expoCards.length && expoLightbox && expoGallery) {
             }
 
             expoGallery.innerHTML = "";
+            expoGallery.classList.toggle("is-single", mediaItems.length === 1);
 
             mediaItems.forEach(media => {
 
@@ -1103,6 +1279,7 @@ if (expoCards.length && expoLightbox && expoGallery) {
 
             expoLightbox.classList.add("open");
             expoLightbox.setAttribute("aria-hidden", "false");
+            expoGallery.scrollLeft = 0;
 
             expoLightbox.querySelectorAll("video").forEach(item => {
 
@@ -1118,7 +1295,7 @@ if (expoCards.length && expoLightbox && expoGallery) {
 
     expoGallery.addEventListener("mousedown", (e) => {
 
-        if (e.button !== 0) return;
+        if (e.button !== 0 || expoGallery.childElementCount < 2) return;
 
         isDraggingExpoGallery = true;
         expoGalleryStartX = e.pageX;

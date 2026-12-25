@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../images/outros/favicon.png">
+    <title>Velas | Gustavo Poester</title>
+
+    <meta name="description" content="Velas de parafina e cera pigmentada por Gustavo Poester. Encomendas em diferentes alturas e formatos.">
+    <meta name="author" content="Gustavo Poester">
+    <meta name="robots" content="noindex, follow">
+    <meta property="og:title" content="Velas | Gustavo Poester">
+    <meta property="og:description" content="Velas de parafina e cera pigmentada por Gustavo Poester. Encomendas em diferentes alturas e formatos.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Gustavo Poester">
+    <meta property="og:url" content="https://www.gustavopoester.com/html/velas.html">
+    <meta property="og:image" content="https://www.gustavopoester.com/images/video/velas.jpg">
+    <meta property="og:image:alt" content="Vela escultural acesa, de Gustavo Poester">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://www.gustavopoester.com/images/video/velas.jpg">
+
+    <link rel="stylesheet" href="../css/style.css?v=mono-1">
+    <link rel="stylesheet" href="../css/velas.css?v=mono-2">
+</head>
+
+<body class="candles-shell">
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" data-i18n-aria-label="openMenu">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-content">
+
+            <a href="../index.html" class="logo">
+                Gustavo<br>
+                Poester
+            </a>
+
+            <nav>
+
+                <ul class="menu">
+
+                    <li>
+
+                        <a href="catalogo.html" class="menu-title">
+
+                            <span data-i18n="works">Obras</span>
+
+                        </a>
+
+                    </li>
+
+                    <li>
+
+                        <a href="expos.html" class="menu-title">
+
+                            <span data-i18n="exhibitions">
+                                Exposições
+                            </span>
+
+                        </a>
+
+                    </li>
+
+                    <li>
+
+                        <a href="bio.html" class="menu-title">
+
+                            <span data-i18n="bio">
+                                Bio
+                            </span>
+
+                        </a>
+
+                    </li>
+
+                    <li class="shop-menu" hidden>
+                        <button class="menu-title active" type="button" aria-expanded="false" aria-controls="shopOptions" data-i18n="shop">Loja</button>
+                        <span class="menu-title active" data-i18n="shop">Loja</span>
+                        <ul id="shopOptions" class="shop-options">
+                            <li><a href="prints.html" data-i18n="prints">Prints</a></li>
+                            <li><a href="velas.html" aria-current="page" data-i18n="seriesCandles">Velas</a></li>
+                        </ul>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+            <div class="sidebar-footer">
+
+                <div class="contact-buttons">
+
+                    <a href="https://instagram.com/gupoester" target="_blank" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <circle cx="17.5" cy="6.5" r="1"></circle>
+                        </svg>
+                    </a>
+
+                    <a href="mailto:gupoester@gmail.com" aria-label="Email">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                            <path d="M4 7l8 6 8-6"></path>
+                        </svg>
+                    </a>
+
+                </div>
+
+                <div class="languages">
+
+                    <button data-lang="pt" class="active">
+                        PT
+                    </button>
+
+                    <span>/</span>
+
+                    <button data-lang="es">
+                        ES
+                    </button>
+
+                    <span>/</span>
+
+                    <button data-lang="en">
+                        EN
+                    </button>
+
+                </div>
+
+                <p class="copyright" data-i18n="copyright">
+                    © Gustavo Poester. Todos os direitos reservados. Reprodução proibida sem autorização.
+                </p>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <main class="content">
+
+        <header class="topbar">
+
+            <div class="marquee">
+
+                <div class="marquee-track" id="marqueeTrack">
+
+                    <a href="https://www.instagram.com/p/Df0MuoMh6Nu/" target="_blank" rel="noopener noreferrer" data-i18n="marqueeSalonPalos">
+                        Salon Palos (Palos 640, La Boca, Buenos Aires/AR) - abertura 20.11
+                    </a>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="candles-page" aria-labelledby="candlesTitle">
+            <div class="candles-frame">
+                <svg width="0" height="0" aria-hidden="true" focusable="false">
+                    <filter id="candle-white-balance" color-interpolation-filters="sRGB">
+                        <feComponentTransfer>
+                            <feFuncR type="table" tableValues="0 .24 .48 .73 1"/>
+                            <feFuncB type="table" tableValues="0 .285 .57 .82 1"/>
+                        </feComponentTransfer>
+                    </filter>
+                </svg>
+                <video class="candles-film" src="../images/video/velas.mp4?v=3" poster="../images/video/velas.jpg?v=3"
+                    autoplay muted loop playsinline aria-label="Vela escultural acesa" data-i18n-aria-label="film"></video>
+            </div>
+
+            <div class="candles-heading">
+                <div>
+                    <h1 id="candlesTitle" data-i18n="seriesCandles">Velas</h1>
+                    <p><span data-i18n="material">Parafina e cera pigmentada</span>. <span data-i18n-html="delivery">Entrega apenas em <strong>Buenos Aires</strong>.<br>No Brasil, retirada somente em <strong>Porto Alegre</strong>, a combinar com o artista.</span></p>
+                </div>
+
+                <dl class="candles-prices" aria-label="Preços por encomenda" data-i18n-aria-label="pricing">
+                    <div class="candle-small">
+                        <dt><svg viewBox="0 0 140 210" aria-hidden="true"><path d="M68.5 4V24L64 30 61 44 54 36 51 53 26 39 37 63 28 67 26 74 38 83 18 91 14 98 30 104 14 110 10 119 26 125 18 131 20 139 35 143 20 150 15 157 20 165 5 175 5 181 22 185 25 195 32 200 53 194 64 204 72 206 86 194 103 199 114 196 118 185 135 180 134 175 119 164 126 155 122 148 106 142 128 137 129 129 110 122 128 116 125 107 113 103 125 98 121 89 104 82 111 76 106 69 93 65 108 45 86 55 84 39 79 44 76 30 71.5 24V4Z"/></svg>15 cm</dt>
+                        <dd><a href="https://api.whatsapp.com/send?phone=5491128011723" target="_blank" rel="noopener noreferrer">R$ 180</a></dd>
+                    </div>
+                    <div>
+                        <dt><svg viewBox="0 0 120 320" aria-hidden="true"><path d="M58.5,4 58.5,28 53,36 52,51 48,56 44,47 41,60 42,67 39,70 20,54 29,74 39,90 34,91 28,98 31,106 38,110 26,116 25,122 32,130 19,138 15,146 33,153 19,161 19,169 31,175 34,180 17,185 16,193 25,201 16,207 16,215 36,221 31,227 25,228 16,236 17,247 15,255 21,264 3,277 3,282 20,287 21,300 26,303 45,298 55,314 60,316 64,314 70,298 77,300 81,297 88,302 94,301 100,294 99,285 112,282 113,275 102,264 88,260 96,253 96,245 90,239 85,238 86,232 80,222 98,218 97,210 81,201 96,188 94,179 101,175 101,168 83,156 95,149 95,139 90,135 101,130 100,124 90,113 84,111 93,108 93,101 84,96 81,91 90,78 100,57 83,74 82,60 77,56 74,51 71,57 69,51 68,36 61.5,28 61.5,4Z"/></svg>30 cm</dt>
+                        <dd><a href="https://api.whatsapp.com/send?phone=5491128011723" target="_blank" rel="noopener noreferrer">R$ 320</a></dd>
+                    </div>
+                    <div class="candle-custom">
+                        <dt><svg viewBox="0 0 204 348" aria-hidden="true"><path d="M77 4V28L73 40 68 154 55 134 56 152 38 142 43 174 35 166 41 187 27 178 34 190 20 184 16 190 24 212 6 209 15 234 36 243 22 254 38 272 34 286 17 301 18 309 33 311 43 333 51 334 56 330 71 344 84 341 99 329 111 335 117 331 134 336 153 328 158 314 180 306 167 287 178 270 165 272 181 246 171 243 196 213 181 214 200 184 177 206 185 179 180 177 166 209 156 191 170 150 145 192 150 151 141 165 131 61 131 39 128 39 128 61 121 82 115 165 112 156 108 178 100 151 94 149 99 137 86 151 83 42 80 28 80 4Z"/></svg><span data-i18n="custom">Formato especial</span></dt>
+                        <dd><a href="https://api.whatsapp.com/send?phone=5491128011723" target="_blank" rel="noopener noreferrer" data-i18n="quote">Sob consulta</a></dd>
+                    </div>
+                </dl>
+
+                <section class="candle-models" aria-labelledby="modelsTitle">
+                    <h2 id="modelsTitle" data-i18n="models">Modelos disponíveis</h2>
+                    <article class="candle-model">
+                        <button class="model-preview" type="button" aria-haspopup="dialog" aria-controls="modelPreview">
+                            <img src="../images/velas/prateada.jpg" width="960" height="1280" alt="Vela prateada" data-i18n-alt="silver">
+                        </button>
+                        <div>
+                            <h3 data-i18n="silver">Vela prateada</h3>
+                            <p class="model-price">R$ 420</p>
+                            <a href="https://api.whatsapp.com/send?phone=5491128011723" target="_blank" rel="noopener noreferrer" data-i18n="contact">Pedir pelo WhatsApp</a>
+                        </div>
+                    </article>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="modelPreview" closedby="any" aria-labelledby="modelCaption">
+        <form method="dialog">
+            <button type="submit" aria-label="Fechar" data-i18n-aria-label="close">&times;</button>
+        </form>
+        <figure>
+            <img alt="">
+            <figcaption id="modelCaption"></figcaption>
+        </figure>
+    </dialog>
+
+    <script src="../js/velas.js?v=modelos-1"></script>
+    <script src="../js/script.js?v=loja-1"></script>
+</body>
+</html>

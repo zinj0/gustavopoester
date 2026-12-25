@@ -21,12 +21,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://www.gustavopoester.com/images/outros/social-share.jpeg">
 
-    <!-- Fonte (substituir pela Acumin Variable quando estiver hospedada) -->
-    <link rel="preconnect" href="https://api.fontshare.com">
-    <link href="https://api.fontshare.com/v2/css?f[]=archivo@300,400,500&display=swap" rel="stylesheet">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../css/style.css?v=topbar-hidden-8">
+    <link rel="stylesheet" href="../css/style.css?v=bio-10">
 
     <!-- Ícones -->
     <script src="https://kit.fontawesome.com/6c59f4f0c8.js" crossorigin="anonymous"></script>
@@ -95,6 +92,15 @@
 
                         </a>
 
+                    </li>
+
+                    <li class="shop-menu" hidden>
+                        <button class="menu-title" type="button" aria-expanded="false" aria-controls="shopOptions" data-i18n="shop">Loja</button>
+                        <span class="menu-title" data-i18n="shop">Loja</span>
+                        <ul id="shopOptions" class="shop-options">
+                            <li><a href="prints.html" data-i18n="prints">Prints</a></li>
+                            <li><a href="velas.html" data-i18n="seriesCandles">Velas</a></li>
+                        </ul>
                     </li>
 
                 </ul>
@@ -182,16 +188,32 @@
 
         <section class="bio-page">
 
-            <figure class="bio-image">
-                <img src="../images/outros/bio.jpeg" alt="Retrato de Gustavo Poester em seu ateliê" data-i18n-alt="bioImageAlt">
-            </figure>
+            <video class="bio-video" src="../images/video/bio.mp4" poster="../images/video/bio.jpg"
+                autoplay muted loop playsinline aria-label="Gustavo Poester pintando no ateliê" data-i18n-aria-label="bioVideo"></video>
 
-            <div class="bio-copy" data-i18n-html="bioText">
-                <p><strong>Gustavo Poester</strong> (Cachoeira do Sul, 1995) é artista visual, bacharel em Artes Visuais pela UFRGS. Com atuação principalmente em pintura, atualmente integra o Projeto PAC, da Galeria Gacchi Prietto, em Buenos Aires. Já participou de exposições individuais e coletivas em Porto Alegre e Buenos Aires.</p>
+            <div class="bio-layout">
+                <div class="bio-copy">
+                    <p><span data-i18n="bioIntro">Gustavo Poester (Cachoeira do Sul, 1995) é artista visual, bacharel em Artes Visuais pela UFRGS e integrante do Proyecto PAC da Galeria Gachi Prieto, em Buenos Aires (2026).</span> <span data-i18n-html="bioTheatre">Começou sua trajetória artística no teatro, trabalhando com cenografia e produção, em especial no espetáculo <cite>MOSCAS</cite> (2015–2016), em Porto Alegre.</span></p>
+                    <p data-i18n="bioTheme">Em suas pinturas, a torta é palco e templo. Do glacê emergem figuras festivas e símbolos religiosos que remetem à celebração e à ruína.</p>
 
-                <p>A torta é um ponto de partida recorrente em seu trabalho: funciona como palco, textura, templo e superfície. Nesse espaço, articulam-se celebração, violência, espiritualidade, desgaste, gula e prazer, reunindo figuras festivas e símbolos religiosos em composições saturadas, de aparência cremosa.</p>
+                    <a class="bio-download" href="../downloads/gustavo-poester-portfolio-cv-pt.pdf" download type="application/pdf" hreflang="pt-BR">
+                        <span data-i18n="portfolio">Portfólio + CV</span> <span aria-hidden="true">↓</span>
+                    </a>
+                    <address class="bio-contact">
+                        <a href="mailto:gupoester@gmail.com">gupoester@gmail.com</a>
+                        <a href="https://instagram.com/gupoester" target="_blank" rel="noopener noreferrer">@gupoester</a>
+                    </address>
+                </div>
 
-                <p>Sua pintura se constrói por camadas de veladuras, texturas, brilhos e transparências. A matéria acumula, escorre e absorve as figuras à própria superfície da imagem.</p>
+                <figure class="bio-review">
+                    <blockquote cite="https://www.ufrgs.br/nervocritico/?p=5707" data-i18n-html="bioQuote">
+                        “Gustavo Poester […] trata o creme <em>chantilly</em> de modo próximo a como Francis Bacon tratava a carne dos açougues: um tema que empresta suas qualidades na realidade para uma camada implícita da representação.”
+                    </blockquote>
+                    <figcaption>
+                        Luís Hofmeister, <a href="https://www.ufrgs.br/nervocritico/?p=5707" target="_blank" rel="noopener noreferrer"><cite>Arlequim &amp; Colombina</cite></a><br>
+                        <span data-i18n="bioSource">Nervo Crítico, UFRGS (2026)</span>
+                    </figcaption>
+                </figure>
             </div>
 
         </section>
@@ -211,7 +233,13 @@
                 works: "Obras",
                 exhibitions: "Exposições",
                 bio: "Bio",
-                bioText: "<p><strong>Gustavo Poester</strong> (Cachoeira do Sul, 1995) é artista visual, bacharel em Artes Visuais pela UFRGS. Com atuação principalmente em pintura, atualmente integra o Projeto PAC, da Galeria Gacchi Prietto, em Buenos Aires. Já participou de exposições individuais e coletivas em Porto Alegre e Buenos Aires.</p><p>A torta é um ponto de partida recorrente em seu trabalho: funciona como palco, textura, templo e superfície. Nesse espaço, articulam-se celebração, violência, espiritualidade, desgaste, gula e prazer, reunindo figuras festivas e símbolos religiosos em composições saturadas, de aparência cremosa.</p><p>Sua pintura se constrói por camadas de veladuras, texturas, brilhos e transparências. A matéria acumula, escorre e absorve as figuras à própria superfície da imagem.</p>"
+                bioVideo: "Gustavo Poester pintando no ateliê",
+                bioIntro: "Gustavo Poester (Cachoeira do Sul, 1995) é artista visual, bacharel em Artes Visuais pela UFRGS e integrante do Proyecto PAC da Galeria Gachi Prieto, em Buenos Aires (2026).",
+                bioTheatre: "Começou sua trajetória artística no teatro, trabalhando com cenografia e produção, em especial no espetáculo <cite>MOSCAS</cite> (2015–2016), em Porto Alegre.",
+                bioTheme: "Em suas pinturas, a torta é palco e templo. Do glacê emergem figuras festivas e símbolos religiosos que remetem à celebração e à ruína.",
+                bioQuote: "“Gustavo Poester […] trata o creme <em>chantilly</em> de modo próximo a como Francis Bacon tratava a carne dos açougues: um tema que empresta suas qualidades na realidade para uma camada implícita da representação.”",
+                bioSource: "Nervo Crítico, UFRGS (2026)",
+                portfolio: "Portfólio + CV"
 
             },
 
@@ -220,7 +248,13 @@
                 works: "Obras",
                 exhibitions: "Exposiciones",
                 bio: "Bio",
-                bioText: "<p><strong>Gustavo Poester</strong> (Cachoeira do Sul, 1995) es artista visual, licenciado en Artes Visuales por la UFRGS. Con actuación principalmente en pintura, actualmente integra el Proyecto PAC, de la Galería Gacchi Prietto, en Buenos Aires. Participó de exposiciones individuales y colectivas en Porto Alegre y Buenos Aires.</p><p>La torta es un punto de partida recurrente en su trabajo: funciona como escenario, textura, templo y superficie. En ese espacio se articulan celebración, violencia, espiritualidad, desgaste, gula y placer, reuniendo figuras festivas y símbolos religiosos en composiciones saturadas, de apariencia cremosa.</p><p>Su pintura se construye por capas de veladuras, texturas, brillos y transparencias. La materia se acumula, escurre y absorbe las figuras en la propia superficie de la imagen.</p>"
+                bioVideo: "Gustavo Poester pintando en su taller",
+                bioIntro: "Gustavo Poester (Cachoeira do Sul, 1995) es artista visual, licenciado en Artes Visuales por la UFRGS e integrante del Proyecto PAC de la Galería Gachi Prieto en Buenos Aires (2026).",
+                bioTheatre: "Inició su trayectoria artística en el teatro, trabajando en escenografía y producción, en especial en la obra <cite>MOSCAS</cite> (2015–2016), en Porto Alegre.",
+                bioTheme: "En sus pinturas, la torta es escenario y templo. Del glaseado emergen figuras festivas y símbolos religiosos que remiten a la celebración y a la ruina.",
+                bioQuote: "“Gustavo Poester […] trata la crema <em>chantillí</em> de manera muy similar a como Francis Bacon trataba la carne de las carnicerías: un motivo que presta sus cualidades materiales a una dimensión implícita de la representación.”",
+                bioSource: "Nervo Crítico, UFRGS (2026) · Traducción libre del portugués",
+                portfolio: "Portafolio + CV"
 
             },
 
@@ -229,7 +263,13 @@
                 works: "Works",
                 exhibitions: "Exhibitions",
                 bio: "Bio",
-                bioText: "<p><strong>Gustavo Poester</strong> (Cachoeira do Sul, 1995) is a visual artist with a Bachelor's degree in Visual Arts from UFRGS. Working mainly with painting, he currently takes part in Projeto PAC, by Galeria Gacchi Prietto, in Buenos Aires. He has participated in solo and group exhibitions in Porto Alegre and Buenos Aires.</p><p>Cake is a recurring starting point in his work: it operates as stage, texture, temple and surface. Within this space, celebration, violence, spirituality, erosion, gluttony and pleasure come together, bringing festive figures and religious symbols into saturated compositions with a creamy appearance.</p><p>His painting is built through layers of glazes, textures, gleams and transparencies. Matter accumulates, drips and absorbs the figures into the image's own surface.</p>"
+                bioVideo: "Gustavo Poester painting in his studio",
+                bioIntro: "Gustavo Poester (Cachoeira do Sul, 1995) is a visual artist with a degree in Visual Arts from UFRGS. He is part of Proyecto PAC at Gachi Prieto Gallery in Buenos Aires (2026).",
+                bioTheatre: "He began his artistic career in theatre, working in set design and production, most notably on <cite>MOSCAS</cite> (2015–2016) in Porto Alegre.",
+                bioTheme: "In his paintings, the cake is both stage and temple. Festive figures and religious symbols emerge from the icing, evoking celebration and ruin.",
+                bioQuote: "“Gustavo Poester […] treats whipped cream much as Francis Bacon treated the meat in butchers’ shops: a subject that lends its physical qualities to an unspoken layer of the image.”",
+                bioSource: "Nervo Crítico, UFRGS (2026) · Freely translated from Portuguese",
+                portfolio: "Portfolio + CV"
 
             }
 
@@ -239,7 +279,7 @@
 
     <!-- JS -->
 
-    <script src="../js/script.js?v=marquee-fill-4"></script>
+    <script src="../js/script.js?v=bio-10"></script>
 
 </body>
 
