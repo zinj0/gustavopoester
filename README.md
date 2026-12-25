@@ -5,7 +5,8 @@ Site portfolio de Gustavo Poester, artista visual brasileiro.
 ## Estrutura
 
 - `index.html`: página inicial do site.
-- `html/`: páginas HTML do site.
+- `obras/`, `exposicoes/`, `bio/`, `prints/` e `velas/`: cada seção tem seu próprio `index.html`.
+- `html/`: redirecionamentos para manter os links antigos.
 - `css/`: estilos.
 - `js/`: scripts.
 - `data/`: catálogos em JSON/JS.

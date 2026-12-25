@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0; url=catalogo.html">
-    <title>Redirecionando | Gustavo Poester</title>
-    <meta name="robots" content="noindex">
+    <title>Gustavo Poester</title>
+    <link rel="canonical" href="https://www.gustavopoester.com/obras/">
+    <script>
+        const target = "../obras/" + (location.protocol === "file:" ? "index.html" : "");
+        location.replace(target + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=../obras/index.html"></noscript>
 </head>
-
 <body>
-    <p>
-        Redirecionando para <a href="catalogo.html">Catálogo</a>.
-    </p>
+    <a href="../obras/index.html">Gustavo Poester</a>
 </body>
-
 </html>

@@ -11,6 +11,15 @@
 const menuToggle = document.getElementById("menuToggle");
 const sidebar = document.getElementById("sidebar");
 
+// Na prévia local, abrir a pasta não carrega o index.html automaticamente.
+if (location.protocol === "file:") {
+    sidebar.querySelectorAll(".logo, nav a").forEach(link => {
+        link.href = new URL("index.html", link.href).href;
+    });
+} else if (location.pathname.endsWith("/index.html")) {
+    history.replaceState(history.state, "", "./" + location.search + location.hash);
+}
+
 menuToggle.addEventListener("click", () => {
 
     sidebar.classList.toggle("open");
