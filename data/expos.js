@@ -370,6 +370,11 @@ window.exposCatalog = [
       }
     ],
     "category": "individual",
+    "artists": {
+      "pt": "Exposição individual de Gustavo Poester",
+      "es": "Exposición individual de Gustavo Poester",
+      "en": "Solo exhibition by Gustavo Poester"
+    },
     "date": "2026-05-08",
     "byline": {
       "pt": "por Gustavo Poester",

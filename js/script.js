@@ -177,6 +177,8 @@ const sharedTranslations = {
         artistCollection: "Acervo do artista",
         privateCollection: "Acervo privado",
         featuredExhibitions: "Principais exposições",
+        readMore: "Ler mais",
+        readLess: "Ler menos",
         exhibitionReview: "Crítica",
         previousMedia: "Imagem anterior",
         nextMedia: "Próxima imagem",
@@ -234,6 +236,8 @@ const sharedTranslations = {
         artistCollection: "Acervo del artista",
         privateCollection: "Acervo privado",
         featuredExhibitions: "Principales exposiciones",
+        readMore: "Leer más",
+        readLess: "Leer menos",
         exhibitionReview: "Crítica",
         reviewTranslation: "Traducción libre del portugués",
         previousMedia: "Imagen anterior",
@@ -292,6 +296,8 @@ const sharedTranslations = {
         artistCollection: "Artist collection",
         privateCollection: "Private collection",
         featuredExhibitions: "Main exhibitions",
+        readMore: "Read more",
+        readLess: "Read less",
         exhibitionReview: "Review",
         reviewTranslation: "Freely translated from Portuguese",
         previousMedia: "Previous image",
@@ -852,6 +858,12 @@ function buildExpoCard(expo) {
 
 }
 
+function updateExpoToggle(toggle, expanded) {
+    const t = sharedTranslations[currentLang];
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.textContent = expanded ? t.readLess : t.readMore;
+}
+
 function updateFeaturedExpo(feature) {
     const expo = feature.expoData;
     const t = sharedTranslations[currentLang];
@@ -864,6 +876,8 @@ function updateFeaturedExpo(feature) {
     byline.hidden = !expo.byline;
     byline.textContent = localizedText(expo.byline);
     feature.querySelector(".expo-description").textContent = localizedText(expo.description);
+    const toggle = feature.querySelector(".expo-toggle");
+    updateExpoToggle(toggle, toggle.getAttribute("aria-expanded") === "true");
     if (expo.review) {
         const {url, title, author, publication, quote} = expo.review;
         const excerpt = feature.querySelector(".expo-quote");
@@ -891,6 +905,72 @@ function updateFeaturedExpo(feature) {
     });
 }
 
+function animateExpoStrip(strip, direction) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const speed = 22; // pixels por segundo
+    let frame, lastTime, remainder = 0;
+    let lastLeft = strip.scrollLeft;
+    let resumeAt = 0;
+
+    function manualScroll() {
+        resumeAt = performance.now() + 120;
+        remainder = 0;
+    }
+
+    function tick(time) {
+        frame = requestAnimationFrame(tick);
+        const elapsed = Math.min(time - lastTime, 50);
+        lastTime = time;
+        if (reducedMotion.matches || time < resumeAt || expoLightbox?.classList.contains("open")) return;
+
+        const limit = strip.scrollWidth - strip.clientWidth;
+        if (limit <= 1) return;
+        if (direction < 0 && strip.scrollLeft < strip.clientWidth) {
+            const nextImage = strip.lastElementChild.querySelector("img");
+            if (nextImage?.loading === "lazy") nextImage.loading = "eager";
+        }
+        remainder += speed * elapsed / 1000;
+        if (remainder < 1 / window.devicePixelRatio) return;
+
+        // Recicla a foto fora de vista e compensa sua largura para manter o enquadramento.
+        let left = strip.scrollLeft + direction * remainder;
+        if (left < 0) {
+            const first = strip.firstElementChild;
+            const previous = strip.lastElementChild;
+            const image = previous.querySelector("img");
+            if (image && !image.complete) {
+                remainder = 0;
+                return;
+            }
+            strip.prepend(previous);
+            left += first.offsetLeft;
+        } else if (left > limit) {
+            left -= strip.children[1].offsetLeft;
+            strip.append(strip.firstElementChild);
+        }
+        strip.scrollLeft = left;
+        lastLeft = strip.scrollLeft;
+        remainder = (left - lastLeft) * direction;
+    }
+
+    // Só a rolagem horizontal externa à animação precisa de prioridade.
+    strip.addEventListener("focusin", manualScroll);
+    strip.addEventListener("scroll", () => {
+        if (strip.scrollLeft !== lastLeft) {
+            lastLeft = strip.scrollLeft;
+            manualScroll();
+        }
+    }, {passive:true});
+    new IntersectionObserver(entries => {
+        cancelAnimationFrame(frame);
+        if (entries[entries.length - 1].isIntersecting) {
+            lastTime = performance.now();
+            frame = requestAnimationFrame(tick);
+        }
+    }).observe(strip);
+    return manualScroll;
+}
+
 function buildFeaturedExpo(expo) {
     const feature = document.getElementById("featuredExpo").content.firstElementChild.cloneNode(true);
     feature.expoData = expo;
@@ -901,24 +981,17 @@ function buildFeaturedExpo(expo) {
     toggle.setAttribute("aria-controls", text.id);
 
     function setExpanded(expanded) {
-        toggle.setAttribute("aria-expanded", String(expanded));
-        text.setAttribute("aria-hidden", String(!expanded));
+        updateExpoToggle(toggle, expanded);
+        const viewport = header.closest(".expos-page");
+        if (!expanded && header.getBoundingClientRect().top < viewport.getBoundingClientRect().top) {
+            header.scrollIntoView({
+                block:"start",
+                behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+            });
+        }
     }
 
-    let preview = false;
-    toggle.addEventListener("pointerenter", event => {
-        if (event.pointerType !== "mouse" || toggle.getAttribute("aria-expanded") === "true") return;
-        preview = true;
-        setExpanded(true);
-    });
-    header.addEventListener("pointerleave", () => {
-        if (preview) setExpanded(false);
-        preview = false;
-    });
-    toggle.addEventListener("click", () => {
-        preview = false;
-        setExpanded(toggle.getAttribute("aria-expanded") !== "true");
-    });
+    toggle.addEventListener("click", () => setExpanded(toggle.getAttribute("aria-expanded") !== "true"));
     toggle.addEventListener("keydown", event => {
         if (event.key === "Escape") setExpanded(false);
     });
@@ -926,6 +999,7 @@ function buildFeaturedExpo(expo) {
     const strip = feature.querySelector(".expo-strip");
     const media = [{type:"image", src:expo.flyer}, ...expo.media].filter(item => item.src);
     const controls = feature.querySelectorAll(".expo-controls button");
+    const pauseScroll = animateExpoStrip(strip, expo.id === "el-entierro" ? -1 : 1);
 
     function updateControls() {
         controls[0].disabled = strip.scrollLeft <= 1;
@@ -941,13 +1015,17 @@ function buildFeaturedExpo(expo) {
     });
     controls.forEach(button => {
         button.addEventListener("click", () => {
+            pauseScroll();
             const forward = button.dataset.step === "1";
             const items = Array.from(strip.children);
             if (!forward) items.reverse();
             const target = items.find(item => forward
                 ? item.offsetLeft > strip.scrollLeft + 2
                 : item.offsetLeft < strip.scrollLeft - 2);
-            strip.scrollTo({left:target?.offsetLeft ?? (forward ? strip.scrollWidth : 0)});
+            strip.scrollTo({
+                left:target?.offsetLeft ?? (forward ? strip.scrollWidth : 0),
+                behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+            });
         });
     });
     strip.addEventListener("scroll", updateControls, {passive:true});
