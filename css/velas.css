@@ -153,8 +153,8 @@
 
 @media(max-width:820px){
     .candles-shell .content{height:100dvh}
-    .candles-page{grid-template-columns:minmax(0,1fr);align-content:start;padding-bottom:36px}
-    .candles-frame{width:min(100%,480px);aspect-ratio:4 / 5;margin-inline:auto}
+    .candles-page{display:block;min-height:0;padding-bottom:36px}
+    .candles-frame{width:min(100%,480px);height:min(52svh,600px);margin-inline:auto}
     .candles-heading{width:min(calc(100% - 36px),480px);margin:18px auto 0}
     .candles-heading h1{font-size:1.5rem}
     .candles-prices{--max-height:clamp(60px,20vw,90px);margin-top:20px}

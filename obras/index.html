@@ -24,7 +24,7 @@
 
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../css/style.css?v=series-3">
+    <link rel="stylesheet" href="../css/style.css?v=mobile-1">
 
     <!-- Ícones -->
     <script src="https://kit.fontawesome.com/6c59f4f0c8.js" crossorigin="anonymous"></script>
@@ -151,10 +151,6 @@
 
                 </div>
 
-                <p class="copyright" data-i18n="copyright">
-                    © Gustavo Poester. Todos os direitos reservados. Reprodução proibida sem autorização.
-                </p>
-
             </div>
 
         </div>
@@ -191,7 +187,8 @@
 
             <div class="works-toolbar">
 
-                <div class="works-series" role="group" aria-label="Série" data-i18n-aria-label="filterSeries">
+                <fieldset class="works-series">
+                        <legend data-i18n="filterSeries">Série:</legend>
                         <label><input type="checkbox" data-filter="series" value="Tortas"> <span data-i18n="seriesCakes">Tortas</span></label>
                         <label><input type="checkbox" data-filter="series" value="Palhaços"> <span data-i18n="seriesClowns">Palhaços</span></label>
                         <label><input type="checkbox" data-filter="series" value="Carrosséis"> <span data-i18n="seriesCarousels">Carrosséis</span></label>
@@ -200,12 +197,12 @@
                         <label><input type="checkbox" data-filter="series" value="Merengues"> <span data-i18n="seriesMeringues">Merengues</span></label>
                         <label><input type="checkbox" data-filter="series" value="Globos"> <span data-i18n="seriesGlobes">Globos</span></label>
                         <label><input type="checkbox" data-filter="series" value="Anjos"> <span data-i18n="seriesAngels">Anjos</span></label>
-                </div>
+                </fieldset>
 
                 <div class="works-filters">
 
                     <button class="filters-button" type="button" aria-controls="extraFilters" aria-expanded="false">
-                        + <span data-i18n="filters">filtros</span>
+                        <span class="filters-plus">+ </span><span data-i18n="filters">Filtros</span>
                     </button>
 
                     <div class="filters-menu" id="extraFilters">
@@ -309,7 +306,7 @@
     <!-- JS -->
 
     <script src="../data/obras.js?v=acervo-7"></script>
-    <script src="../js/script.js?v=series-3"></script>
+    <script src="../js/script.js?v=mobile-1"></script>
 
 </body>
 

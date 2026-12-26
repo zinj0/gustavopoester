@@ -10,6 +10,7 @@
 
 const menuToggle = document.getElementById("menuToggle");
 const sidebar = document.getElementById("sidebar");
+const mobileLayout = window.matchMedia("(max-width: 820px)");
 
 // Na prévia local, abrir a pasta não carrega o index.html automaticamente.
 if (location.protocol === "file:") {
@@ -20,10 +21,15 @@ if (location.protocol === "file:") {
     history.replaceState(history.state, "", "./" + location.search + location.hash);
 }
 
+function setMenuOpen(open) {
+    sidebar.classList.toggle("open", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+}
+
+menuToggle.setAttribute("aria-controls", sidebar.id);
+setMenuOpen(false);
 menuToggle.addEventListener("click", () => {
-
-    sidebar.classList.toggle("open");
-
+    setMenuOpen(!sidebar.classList.contains("open"));
 });
 
 
@@ -32,12 +38,12 @@ menuToggle.addEventListener("click", () => {
 document.addEventListener("click", (e) => {
 
     if (
-        window.innerWidth <= 820 &&
+        mobileLayout.matches &&
         !sidebar.contains(e.target) &&
         !menuToggle.contains(e.target)
     ) {
 
-        sidebar.classList.remove("open");
+        setMenuOpen(false);
 
     }
 
@@ -69,11 +75,7 @@ document.querySelectorAll(".sidebar a").forEach(link => {
 
     link.addEventListener("click", event => {
 
-        if (window.innerWidth <= 820) {
-
-            sidebar.classList.remove("open");
-
-        }
+        if (mobileLayout.matches) setMenuOpen(false);
 
         if (!link.matches(".logo, nav a") || event.defaultPrevented ||
             event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
@@ -157,7 +159,6 @@ const sharedTranslations = {
         exhibitionGoldIceBone: "Entre ouro, gelo e osso",
         exhibitionSusurros: "Susurros de Ensueño",
         marqueeSalonPalos: "Salon Palos (Palos 640, La Boca, Buenos Aires/AR) - abertura 20.11",
-        copyright: "© Gustavo Poester. Todos os direitos reservados. Reprodução proibida sem autorização.",
         filters: "Filtros",
         noWorks: "Nenhuma obra com esses filtros.",
         filterYear: "Ano:",
@@ -214,7 +215,6 @@ const sharedTranslations = {
         exhibitionGoldIceBone: "Entre oro, hielo y hueso",
         exhibitionSusurros: "Susurros de Ensueño",
         marqueeSalonPalos: "Salon Palos (Palos 640, La Boca, Buenos Aires/AR) - inauguración 20.11",
-        copyright: "© Gustavo Poester. Todos los derechos reservados. Prohibida la reproducción sin autorización.",
         filters: "Filtros",
         noWorks: "No hay obras con estos filtros.",
         filterYear: "Año:",
@@ -272,7 +272,6 @@ const sharedTranslations = {
         exhibitionGoldIceBone: "Between gold, ice and bone",
         exhibitionSusurros: "Susurros de Ensueño",
         marqueeSalonPalos: "Salon Palos (Palos 640, La Boca, Buenos Aires/AR) - opening 20.11",
-        copyright: "© Gustavo Poester. All rights reserved. Reproduction prohibited without authorization.",
         filters: "Filters",
         noWorks: "No works match these filters.",
         filterYear: "Year:",
@@ -445,15 +444,7 @@ document.addEventListener("visibilitychange", () => {
    REINICIAR MENU AO REDIMENSIONAR
 =========================== */
 
-window.addEventListener("resize", () => {
-
-    if (window.innerWidth > 820) {
-
-        sidebar.classList.remove("open");
-
-    }
-
-});
+mobileLayout.addEventListener("change", () => setMenuOpen(false));
 
 
 /* ===========================
@@ -1041,19 +1032,29 @@ const emptyWorks = document.querySelector(".works-empty");
 if (extraFilters) {
     const button = extraFilters.querySelector(".filters-button");
     const setOpen = open => button.setAttribute("aria-expanded", String(open));
+    const series = document.querySelector(".works-series");
+    const orientation = extraFilters.querySelector('[data-filter="orientation"]').closest("fieldset");
+
+    function positionSeries() {
+        setOpen(false);
+        if (mobileLayout.matches) orientation.before(series);
+        else extraFilters.before(series);
+    }
+    positionSeries();
+    mobileLayout.addEventListener("change", positionSeries);
 
     extraFilters.addEventListener("pointerenter", event => {
-        if (event.pointerType === "mouse") setOpen(true);
+        if (!mobileLayout.matches && event.pointerType === "mouse") setOpen(true);
     });
     extraFilters.addEventListener("pointerleave", event => {
-        if (event.pointerType === "mouse") setOpen(false);
+        if (!mobileLayout.matches && event.pointerType === "mouse") setOpen(false);
     });
     button.addEventListener("click", event => {
-        if (event.pointerType === "mouse" && button.matches(":hover")) return;
+        if (!mobileLayout.matches && event.pointerType === "mouse" && button.matches(":hover")) return;
         setOpen(button.getAttribute("aria-expanded") !== "true");
     });
     extraFilters.addEventListener("focusout", event => {
-        if (!extraFilters.contains(event.relatedTarget)) setOpen(false);
+        if (event.relatedTarget && !extraFilters.contains(event.relatedTarget)) setOpen(false);
     });
     document.addEventListener("click", event => {
         if (!extraFilters.contains(event.target)) setOpen(false);
