@@ -131,6 +131,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const labels = () => translations[currentLang];
     let orderCode;
 
+    function printItem(work, size, price, quantity = 1) {
+        return {item_id:"print-" + work.id, item_name:work.title, item_category:"Prints",
+            ...(size ? {item_variant:size} : {}), ...(Number.isFinite(price) ? {price} : {}), quantity};
+    }
+    function cartSnapshot(option) {
+        return option.size && option.quantity > 0
+            ? printItem(option.work, option.size, option.price, option.quantity) : null;
+    }
+    function measureCartDelta(before, after) {
+        const same = before && after && before.item_id === after.item_id && before.item_variant === after.item_variant;
+        const removed = before ? Math.max(0,before.quantity - (same ? after.quantity : 0)) : 0;
+        const added = after ? Math.max(0,after.quantity - (same ? before.quantity : 0)) : 0;
+        if (removed) window.siteAnalytics?.shop("remove_from_cart",[{...before,quantity:removed}]);
+        if (added) window.siteAnalytics?.shop("add_to_cart",[{...after,quantity:added}]);
+    }
+
     function fromTemplate(id) {
         return document.getElementById(id).content.firstElementChild.cloneNode(true);
     }
@@ -204,9 +220,10 @@ document.addEventListener("DOMContentLoaded", () => {
         for (let n = 1; n <= maxQuantity; n++) amount.add(new Option(n, n));
 
         format.addEventListener("change", () => {
+            const before = cartSnapshot(option);
             const selected = formats.find(([size]) => size === format.value);
             if (selected) [option.size, option.dimensions, option.price] = selected;
-            setQuantity(option, selected ? option.quantity || 1 : 0);
+            setQuantity(option, selected ? option.quantity || 1 : 0, before);
         });
         amount.addEventListener("change", () => setQuantity(option, Number(amount.value)));
         action.addEventListener("click", () => {
@@ -223,7 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return format;
     }
 
-    function setQuantity(option, quantity) {
+    function setQuantity(option, quantity, before = cartSnapshot(option)) {
         orderCode = null;
         option.quantity = Math.min(maxQuantity, Math.max(0, quantity));
         const fieldset = option.row.closest("fieldset");
@@ -254,8 +271,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
         updateOrder();
+        measureCartDelta(before,cartSnapshot(option));
     }
 
+    const listedItems = [];
     for (const id of printIds) {
         const work = window.worksCatalog.find(item => item.id === id);
         const item = fromTemplate("printItem");
@@ -268,11 +287,14 @@ document.addEventListener("DOMContentLoaded", () => {
             preview.querySelector("img").src = image.src;
             preview.querySelector("figcaption").textContent = work.title + ", " + work.year;
             preview.showModal();
+            window.siteAnalytics?.shop("view_item",[printItem(work)]);
         });
 
+        listedItems.push(printItem(work));
         addOption(work, item.querySelector("fieldset"));
         grid.appendChild(item);
     }
+    window.siteAnalytics?.shop("view_item_list",listedItems,{item_list_id:"prints",item_list_name:"Prints"});
 
     function orderSummary() {
         const selected = options.filter(option => option.quantity);
@@ -312,6 +334,13 @@ document.addEventListener("DOMContentLoaded", () => {
             `CEP ${field("cep")} · Brasil`, "", t.request
         ].join("\n");
         const url = `https://api.whatsapp.com/send?phone=${whatsapp}&text=${encodeURIComponent(message)}`;
+        // Intenção de pedido: não é venda. Nunca envia endereço, CEP, nome,
+        // texto da mensagem ou código individual do pedido ao Analytics.
+        window.siteAnalytics?.track("contact_click",{contact_channel:"whatsapp"});
+        window.siteAnalytics?.track("shop_order_click",{shop_type:"Prints"});
+        for (const option of selected) {
+            window.siteAnalytics?.track("shop_product_inquiry",{shop_item:("Prints · " + option.work.title + " · " + option.size).slice(0,100)});
+        }
         window.open(url, "_blank", "noopener,noreferrer");
     });
 
@@ -334,6 +363,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         review.showModal();
         review.scrollTop = 0;
+        window.siteAnalytics?.shop("begin_checkout",orderSummary().selected.map(cartSnapshot).filter(Boolean));
     }
 
     function updateLabels() {

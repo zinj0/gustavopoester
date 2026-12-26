@@ -36,6 +36,32 @@
     function track(name, params = {}) {
         if (!optedOut() && !window[disableKey]) window.gtag("event", name, params);
     }
+    // Apenas itens do catálogo e dados comerciais públicos. O formulário,
+    // o CEP, o texto do WhatsApp e o identificador do pedido ficam de fora.
+    function shop(name, items, extra = {}) {
+        const clean = items.map(item => ({
+            item_id: String(item.item_id || "").slice(0, 100),
+            item_name: String(item.item_name || "").slice(0, 100),
+            item_category: String(item.item_category || "").slice(0, 100),
+            ...(item.item_variant ? {item_variant: String(item.item_variant).slice(0, 100)} : {}),
+            ...(Number.isFinite(item.price) && item.price >= 0 ? {price: item.price} : {}),
+            quantity: Math.max(1, Math.floor(Number(item.quantity) || 1))
+        })).filter(item => item.item_id && item.item_name).slice(0, 200);
+        if (!clean.length) return;
+        const amountsKnown = clean.every(item => Number.isFinite(item.price));
+        track(name, {
+            ...extra, items: clean,
+            ...(amountsKnown ? {currency:"BRL", value:clean.reduce((sum,item)=>sum+item.price*item.quantity,0)} : {})
+        });
+    }
+    window.siteAnalytics = Object.freeze({track,shop});
+    document.addEventListener("change", event => {
+        const input = event.target;
+        if (!(input instanceof Element) || !input.matches(".works-toolbar input[type=checkbox][data-filter]")) return;
+        track(input.checked ? "filter_apply" : "filter_remove", {
+            filter_option: (input.dataset.filter + "|" + input.value).slice(0, 100)
+        });
+    }, {capture:true});
     // Rótulos públicos das obras e categorias de interação; nunca envia
     // caixas de texto, endereços de e-mail ou números de telefone como parâmetros.
     document.addEventListener("click", event => {
@@ -51,8 +77,12 @@
         if (!anchor) return;
         let url;
         try { url = new URL(anchor.href, location.href); } catch { return; }
-        if (anchor.matches(".bio-download")) {
-            track("portfolio_download", { language: document.documentElement.lang });
+        if (url.origin === location.origin && /\.pdf$/i.test(url.pathname)) {
+            track(anchor.matches(".bio-download") ? "portfolio_download" : "pdf_download", {
+                language: document.documentElement.lang,
+                file_name: url.pathname.slice(0, 100),
+                file_extension: "pdf"
+            });
         } else if (url.protocol === "mailto:") {
             track("contact_click", { contact_channel: "email" });
         } else if (["instagram.com", "www.instagram.com"].includes(url.hostname) && url.pathname.replace(/\/$/, "") === "/gupoester") {

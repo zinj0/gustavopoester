@@ -5,7 +5,7 @@
     const scope = "https://www.googleapis.com/auth/analytics.readonly";
     const endpoint = "https://analyticsdata.googleapis.com/v1beta/properties/";
     const formatter = new Intl.NumberFormat("pt-BR");
-    const ui = Object.fromEntries(["property","client-id","connect-form","connect","connection","toolbar","period","refresh","disconnect","status","dashboard","summary","timeline","period-summary","pages","countries","sources","events","works","contacts"].map(id => [id,byId(id)]));
+    const ui = Object.fromEntries(["property","client-id","connect-form","connect","connection","toolbar","period","refresh","disconnect","status","dashboard","summary","timeline","period-summary","pages","countries","sources","devices","events","works","contacts","filters","downloads","contact-pages","shop-events","shop-products","shop-formats","shop-orders","shop-cart","shop-checkout"].map(id => [id,byId(id)]));
     let token = "";
     let expiresAt = 0;
     let property = "";
@@ -25,11 +25,21 @@
         return value === undefined || value === null || value === "" || !Number.isFinite(Number(value))
             ? "—" : formatter.format(Number(value));
     }
+    function duration(value) {
+        if (value === undefined || value === null || value === "" || !Number.isFinite(Number(value))) return "—";
+        const total = Math.max(0,Math.round(Number(value)));
+        const hours = Math.floor(total/3600), minutes = Math.floor((total%3600)/60), seconds = total%60;
+        return (hours ? hours+"h " : "")+(minutes ? minutes+"m " : "")+seconds+"s";
+    }
+    function percentage(value) {
+        return value === undefined || value === null || value === "" || !Number.isFinite(Number(value))
+            ? "—" : new Intl.NumberFormat("pt-BR",{style:"percent",maximumFractionDigits:1}).format(Number(value));
+    }
     function dateLabel(value) {
         return /^\d{8}$/.test(value) ? value.slice(6,8)+"/"+value.slice(4,6) : value;
     }
     function clearReport() {
-        for (const id of ["summary","timeline","pages","countries","sources","events","works","contacts"]) ui[id].replaceChildren();
+        for (const id of ["summary","timeline","pages","countries","sources","devices","events","works","contacts","filters","downloads","contact-pages","shop-events","shop-products","shop-formats","shop-orders","shop-cart","shop-checkout"]) ui[id].replaceChildren();
         ui["period-summary"].textContent = "";
     }
     function disconnect(message = "Sessão encerrada.") {
@@ -99,32 +109,41 @@
     }
     function summary(report) {
         const values = rows(report)[0]?.metrics || [];
-        const labels = ["Visualizações", "Usuários ativos", "Sessões", "Eventos"];
+        const labels = ["Visualizações", "Usuários ativos", "Sessões", "Eventos", "Duração média da sessão", "Taxa de engajamento"];
         ui.summary.replaceChildren(...labels.map((label,i) => {
             const item = el("div",undefined,"metric");
-            item.append(el("span",label),el("strong",format(values[i])));
+            const value = i===4 ? duration(values[i]) : i===5 ? percentage(values[i]) : format(values[i]);
+            item.append(el("span",label),el("strong",value));
             return item;
         }));
     }
     function showEmpty(container,text, isError = false) {
         container.replaceChildren(el("p",text,isError ? "empty error-text" : "empty"));
     }
-    function table(container, report, dimensionTitle, metricTitle, translate = v => v) {
+    function reportTable(container,report,columns) {
         const list = rows(report);
         if (!list.length) return showEmpty(container,"Nenhum dado no período.");
         const tbl = el("table");
-        const head = el("thead");
-        const hr = el("tr");
-        hr.append(el("th",dimensionTitle),el("th",metricTitle));
+        const head = el("thead"), hr = el("tr");
+        for (const col of columns) {
+            const th = el("th",col.title,col.numeric ? "number" : undefined);
+            th.scope = "col";
+            hr.append(th);
+        }
         head.append(hr);
         const body = el("tbody");
-        for(const row of list) {
+        for (const row of list) {
             const tr = el("tr");
-            tr.append(el("td",translate(row.dimensions[0] || "—")),el("td",format(row.metrics[0])));
+            for (const col of columns) tr.append(el("td",col.value(row),col.numeric ? "number" : undefined));
             body.append(tr);
         }
         tbl.append(head,body);
         container.replaceChildren(tbl);
+    }
+    const dim = (title,index=0,translate=v=>v) => ({title,value:r=>translate(r.dimensions[index]||"—")});
+    const metric = (title,index=0,fn=format) => ({title,numeric:true,value:r=>fn(r.metrics[index])});
+    function table(container,report,dimensionTitle,metricTitle,translate=v=>v) {
+        reportTable(container,report,[dim(dimensionTitle,0,translate),metric(metricTitle)]);
     }
     function chart(report) {
         const items = rows(report);
@@ -148,13 +167,33 @@
         ui["period-summary"].textContent = "Últimos " + ui.period.value + " dias";
     }
     const order = metricName => [{metric:{metricName},desc:true}];
-    const eventFilter = value => ({filter:{fieldName:"eventName",stringFilter:{matchType:"EXACT",value}}});
+    const fieldFilter = (fieldName,value) => ({filter:{fieldName,stringFilter:{matchType:"EXACT",value}}});
+    const eventFilter = value => Array.isArray(value)
+        ? {filter:{fieldName:"eventName",inListFilter:{values:value}}}
+        : fieldFilter("eventName",value);
     const eventNames = {
-        view_work:"Abertura de obra", portfolio_download:"Download do portfólio", contact_click:"Clique em contato",
-        page_view:"Visualização de página", user_engagement:"Engajamento", session_start:"Início de sessão",
-        first_visit:"Primeira visita", click:"Clique externo", scroll:"Rolagem", file_download:"Download de arquivo"
+        view_work:"Abertura de obra", portfolio_download:"Download do portfólio", pdf_download:"Download de PDF",
+        contact_click:"Clique em contato", filter_apply:"Filtro aplicado", filter_remove:"Filtro removido",
+        filter_panel_open:"Abertura de filtros", view_item_list:"Exibição da lista de produtos", view_item:"Abertura de produto",
+        select_item:"Seleção de produto", add_to_cart:"Adição ao carrinho",remove_from_cart:"Remoção do carrinho",
+        begin_checkout:"Revisão do pedido",shop_order_click:"Pedido encaminhado ao WhatsApp",
+        shop_product_inquiry:"Produto consultado",page_view:"Visualização de página", user_engagement:"Engajamento",
+        session_start:"Início de sessão",first_visit:"Primeira visita", click:"Clique externo", scroll:"Rolagem", file_download:"Download automático de arquivo"
     };
     const channels = { instagram:"Instagram",email:"E-mail",whatsapp:"WhatsApp" };
+    const filterNames = {series:"Série",year:"Ano",background:"Fundo",orientation:"Orientação",collection:"Acervo",spatiality:"Tipo"};
+    const filterValues = {artist:"Artista",private:"Privado",vertical:"Vertical",horizontal:"Horizontal",magenta:"Magenta",verde:"Verde"};
+    const filterLabel = value => {
+        const [type,...parts] = value.split("|"), choice = parts.join("|");
+        return choice ? (filterNames[type]||type)+": "+(filterValues[choice]||choice) : value;
+    };
+    const pdfLabel = value => {
+        if(value === "(not set)") return "PDF não identificado";
+        try{return decodeURIComponent(value.split("/").pop())||value;}catch{return value;}
+    };
+    const shopPath = {filter:{fieldName:"pagePath",stringFilter:{matchType:"FULL_REGEXP",value:"^/(prints|velas)(/.*)?$"}}};
+    const shopPageName = value => value.startsWith("/prints")?"Prints":value.startsWith("/velas")?"Velas":value;
+    const deviceName = value => ({desktop:"Computador",mobile:"Celular",tablet:"Tablet"})[value]||value;
 
     async function refresh() {
         if (!tokenIsValid()) return disconnect("Sessão expirada. Conecte-se novamente.");
@@ -166,7 +205,7 @@
         status("Consultando dados do Google Analytics…");
         try {
             // Confirma a autorização da propriedade antes de mostrar qualquer relatório.
-            const totals = await runReport(request([],["screenPageViews","activeUsers","sessions","eventCount"]),controller.signal);
+            const totals = await runReport(request([],["screenPageViews","activeUsers","sessions","eventCount","averageSessionDuration","engagementRate"]),controller.signal);
             if (controller.signal.aborted) return;
             ui.connection.hidden = true;
             ui.toolbar.hidden = false;
@@ -175,27 +214,45 @@
             summary(totals);
             const tasks = [
                 {id:"timeline", body:request(["date"],["screenPageViews"],{orderBys:[{dimension:{dimensionName:"date"}}],limit:"100",keepEmptyRows:true}), render:chart},
-                {id:"pages", body:request(["pagePath"],["screenPageViews"],{orderBys:order("screenPageViews"),limit:"12"}), render:r=>table(ui.pages,r,"Página","Visualizações")},
+                {id:"pages", body:request(["pagePath"],["screenPageViews","userEngagementDuration"],{orderBys:order("screenPageViews"),limit:"12"}), render:r=>reportTable(ui.pages,r,[
+                    dim("Página"),metric("Visualizações"),{title:"Tempo ativo / vis.",numeric:true,value:row=>Number(row.metrics[0])>0 && row.metrics[1]!==undefined && row.metrics[1]!=="" ? duration(Number(row.metrics[1])/Number(row.metrics[0])) : "—"}
+                ])},
                 {id:"countries", body:request(["country"],["activeUsers"],{orderBys:order("activeUsers"),limit:"12"}), render:r=>table(ui.countries,r,"País","Usuários")},
                 {id:"sources", body:request(["sessionSourceMedium"],["sessions"],{orderBys:order("sessions"),limit:"12"}), render:r=>table(ui.sources,r,"Origem / meio","Sessões")},
-                {id:"events", body:request(["eventName"],["eventCount"],{orderBys:order("eventCount"),limit:"20"}), render:r=>table(ui.events,r,"Evento","Ocorrências",v=>eventNames[v]||v)},
-                {id:"works", body:request(["customEvent:work_title"],["eventCount"],{dimensionFilter:eventFilter("view_work"),orderBys:order("eventCount"),limit:"15"}), render:r=>table(ui.works,r,"Obra","Aberturas"), setup:"Registre a dimensão personalizada work_title no GA4 (escopo: evento)."},
-                {id:"contacts", body:request(["customEvent:contact_channel"],["eventCount"],{dimensionFilter:eventFilter("contact_click"),orderBys:order("eventCount"),limit:"10"}), render:r=>table(ui.contacts,r,"Canal","Cliques",v=>channels[v]||v), setup:"Registre a dimensão personalizada contact_channel no GA4 (escopo: evento)."}
+                {id:"devices", body:request(["deviceCategory"],["activeUsers"],{orderBys:order("activeUsers"),limit:"10"}), render:r=>table(ui.devices,r,"Dispositivo","Usuários",deviceName)},
+                {id:"events", body:request(["eventName"],["eventCount"],{orderBys:order("eventCount"),limit:"40"}), render:r=>table(ui.events,r,"Evento","Ocorrências",v=>eventNames[v]||v)},
+                {id:"works", body:request(["customEvent:work_title"],["eventCount"],{dimensionFilter:eventFilter("view_work"),orderBys:order("eventCount"),limit:"40"}), render:r=>table(ui.works,r,"Obra","Aberturas"), setup:"Registre a dimensão personalizada work_title no GA4 (escopo: evento)."},
+                {id:"contacts", body:request(["customEvent:contact_channel"],["eventCount"],{dimensionFilter:eventFilter("contact_click"),orderBys:order("eventCount"),limit:"10"}), render:r=>table(ui.contacts,r,"Canal","Cliques",v=>channels[v]||v), setup:"Registre a dimensão personalizada contact_channel no GA4 (escopo: evento)."},
+                {id:"contact-pages",body:request(["pagePath"],["eventCount"],{dimensionFilter:eventFilter("contact_click"),orderBys:order("eventCount"),limit:"12"}),render:r=>table(ui["contact-pages"],r,"Página","Cliques")},
+                {id:"filters",body:request(["customEvent:filter_option"],["eventCount"],{dimensionFilter:eventFilter("filter_apply"),orderBys:order("eventCount"),limit:"30"}),render:r=>table(ui.filters,r,"Filtro ativado","Aplicações",filterLabel),setup:"Registre a dimensão personalizada filter_option no GA4 (escopo: evento)."},
+                {id:"downloads",body:request(["fileName"],["eventCount"],{dimensionFilter:eventFilter(["portfolio_download","pdf_download"]),orderBys:order("eventCount"),limit:"20"}),render:r=>table(ui.downloads,r,"Arquivo","Cliques",pdfLabel)},
+                {id:"shop-events",body:request(["pagePath","eventName"],["eventCount"],{dimensionFilter:{andGroup:{expressions:[shopPath,eventFilter(["view_item_list","view_item","select_item","add_to_cart","remove_from_cart","begin_checkout","shop_order_click"])]}},orderBys:order("eventCount"),limit:"30"}),render:r=>reportTable(ui["shop-events"],r,[dim("Seção",0,shopPageName),dim("Interação",1,v=>eventNames[v]||v),metric("Ocorrências")])},
+                {id:"shop-products",body:request(["itemName","itemCategory"],["itemsViewed"],{orderBys:order("itemsViewed"),limit:"25"}),render:r=>reportTable(ui["shop-products"],r,[dim("Produto"),dim("Seção",1),metric("Aberturas")])},
+                {id:"shop-formats",body:request(["itemVariant"],["itemsAddedToCart"],{dimensionFilter:fieldFilter("itemCategory","Prints"),orderBys:order("itemsAddedToCart"),limit:"12"}),render:r=>table(ui["shop-formats"],r,"Formato","Unidades")},
+                {id:"shop-orders",body:request(["customEvent:shop_item"],["eventCount"],{dimensionFilter:eventFilter("shop_product_inquiry"),orderBys:order("eventCount"),limit:"25"}),render:r=>table(ui["shop-orders"],r,"Produto","Consultas"),setup:"Registre a dimensão personalizada shop_item no GA4 (escopo: evento)."},
+                {id:"shop-cart",body:request(["itemName","itemCategory"],["itemsAddedToCart"],{orderBys:order("itemsAddedToCart"),limit:"25"}),render:r=>reportTable(ui["shop-cart"],r,[dim("Produto"),dim("Seção",1),metric("Unidades")])},
+                {id:"shop-checkout",body:request(["itemName","itemCategory"],["itemsCheckedOut"],{orderBys:order("itemsCheckedOut"),limit:"25"}),render:r=>reportTable(ui["shop-checkout"],r,[dim("Produto"),dim("Seção",1),metric("Unidades")])}
             ];
             for(const task of tasks) showEmpty(ui[task.id],"Carregando…");
-            const results = await Promise.allSettled(tasks.map(async task => {
-                try {
-                    const report = await runReport(task.body,controller.signal);
-                    if (!controller.signal.aborted) task.render(report);
-                    return report;
-                } catch(error) {
-                    if (!controller.signal.aborted) {
-                        if (error.status === 401) disconnect("Sessão expirada. Conecte-se novamente.");
-                        else showEmpty(ui[task.id],error.status === 400 && task.setup ? task.setup : errorText(error),true);
+            const results = [];
+            // A propriedade padrão admite até dez consultas simultâneas.
+            // Limita a cinco, deixando margem para outras abas do Analytics.
+            for(let i=0;i<tasks.length && !controller.signal.aborted;i+=5) {
+                const batch = await Promise.allSettled(tasks.slice(i,i+5).map(async task => {
+                    try {
+                        const report = await runReport(task.body,controller.signal);
+                        if (!controller.signal.aborted) task.render(report);
+                        return report;
+                    } catch(error) {
+                        if (!controller.signal.aborted) {
+                            if (error.status === 401) disconnect("Sessão expirada. Conecte-se novamente.");
+                            else showEmpty(ui[task.id],error.status === 400 && task.setup ? task.setup : errorText(error),true);
+                        }
+                        throw error;
                     }
-                    throw error;
-                }
-            }));
+                }));
+                results.push(...batch);
+            }
             if (controller.signal.aborted) return;
             const partial = results.some(r=>r.status==="rejected");
             const thresholded = totals.metadata?.subjectToThresholding || results.some(r=>r.status==="fulfilled" && r.value.metadata?.subjectToThresholding);

@@ -43,11 +43,27 @@ const translations = {
 document.addEventListener("DOMContentLoaded", () => {
     const preview = document.getElementById("modelPreview");
     const models = document.querySelectorAll(".candle-model");
+    const products = [...document.querySelectorAll("[data-shop-id]")];
+    function candleItem(element) {
+        const price = Number(element.dataset.shopPrice);
+        return {item_id:element.dataset.shopId,item_name:element.dataset.shopName,item_category:"Velas",
+            ...(element.dataset.shopPrice && Number.isFinite(price) ? {price} : {}),quantity:1};
+    }
+    window.siteAnalytics?.shop("view_item_list",products.map(candleItem),{item_list_id:"velas",item_list_name:"Velas"});
+    products.forEach(element=>{
+        element.querySelector("a")?.addEventListener("click",()=>{
+            const item = candleItem(element);
+            window.siteAnalytics?.shop("select_item",[item],{item_list_id:"velas",item_list_name:"Velas"});
+            window.siteAnalytics?.track("shop_order_click",{shop_type:"Velas"});
+            window.siteAnalytics?.track("shop_product_inquiry",{shop_item:"Velas · "+item.item_name});
+        });
+    });
     models.forEach(model => {
         model.querySelector(".model-preview").addEventListener("click", () => {
             preview.querySelector("img").src = model.querySelector("img").src;
             preview.querySelector("figcaption").textContent = model.querySelector("h3").textContent;
             preview.showModal();
+            window.siteAnalytics?.shop("view_item",[candleItem(model)]);
         });
     });
 

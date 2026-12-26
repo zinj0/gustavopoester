@@ -1031,7 +1031,12 @@ const emptyWorks = document.querySelector(".works-empty");
 
 if (extraFilters) {
     const button = extraFilters.querySelector(".filters-button");
-    const setOpen = open => button.setAttribute("aria-expanded", String(open));
+    const setOpen = open => {
+        if (open && button.getAttribute("aria-expanded") !== "true") {
+            window.siteAnalytics?.track("filter_panel_open");
+        }
+        button.setAttribute("aria-expanded", String(open));
+    };
     const series = document.querySelector(".works-series");
     const orientation = extraFilters.querySelector('[data-filter="orientation"]').closest("fieldset");
 

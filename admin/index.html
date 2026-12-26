@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <title>Admin | Gustavo Poester</title>
   <link rel="icon" type="image/png" href="../images/outros/favicon.png">
-  <link rel="stylesheet" href="../css/admin.css?v=1">
+  <link rel="stylesheet" href="../css/admin.css?v=2">
   <script async src="https://accounts.google.com/gsi/client" id="google-identity"></script>
-  <script defer src="../js/admin.js?v=1"></script>
+  <script defer src="../js/admin.js?v=2"></script>
 </head>
 <body>
   <header class="admin-header">
@@ -42,7 +42,7 @@
           <li>No Google Analytics, abra Administrador → Configurações da propriedade → Detalhes da propriedade e copie o ID numérico.</li>
           <li>No <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>, crie ou selecione um projeto e habilite a <a href="https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com" target="_blank" rel="noopener noreferrer">Google Analytics Data API</a>.</li>
           <li>Configure a tela de consentimento OAuth. Se estiver em teste, adicione sua conta Google aos usuários de teste.</li>
-          <li>Crie um cliente OAuth do tipo aplicativo da Web e adicione <code>https://www.gustavopoester.com</code> às origens JavaScript autorizadas. Cole somente o ID do cliente acima. Nunca insira um segredo de cliente.</li>
+          <li>Crie um cliente OAuth do tipo aplicativo da Web e adicione <code>https://www.gustavopoester.com</code> e <code>https://gustavopoester.com</code> às origens JavaScript autorizadas. Cole somente o ID do cliente acima. Nunca insira um segredo de cliente.</li>
         </ol>
       </details>
     </section>
@@ -53,14 +53,38 @@
         <div class="panel-heading"><h2>Visualizações por dia</h2><span id="period-summary"></span></div>
         <div id="timeline" class="timeline"></div>
       </section>
+      <h2 class="section-heading">Site e audiência</h2>
       <div class="report-grid">
-        <section class="panel"><h2>Páginas mais acessadas</h2><div id="pages"></div></section>
+        <section class="panel"><h2>Páginas mais acessadas</h2><p class="section-note">Tempo ativo médio por visualização.</p><div id="pages"></div></section>
         <section class="panel"><h2>Países</h2><div id="countries"></div></section>
         <section class="panel"><h2>Origens do tráfego</h2><div id="sources"></div></section>
-        <section class="panel"><h2>Eventos e interações</h2><div id="events"></div></section>
-        <section class="panel"><h2>Obras mais visualizadas</h2><div id="works"></div></section>
-        <section class="panel"><h2>Contatos</h2><div id="contacts"></div></section>
+        <section class="panel"><h2>Dispositivos</h2><div id="devices"></div></section>
       </div>
+      <h2 class="section-heading">Catálogo e contatos</h2>
+      <div class="report-grid">
+        <section class="panel"><h2>Obras mais visualizadas</h2><div id="works"></div></section>
+        <section class="panel"><h2>Filtros mais utilizados</h2><div id="filters"></div></section>
+        <section class="panel"><h2>Cliques para baixar PDFs</h2><div id="downloads"></div></section>
+        <section class="panel"><h2>Contatos por canal</h2><div id="contacts"></div></section>
+        <section class="panel"><h2>Contatos por página</h2><div id="contact-pages"></div></section>
+        <section class="panel"><h2>Eventos e interações</h2><div id="events"></div></section>
+      </div>
+      <h2 class="section-heading">Loja</h2>
+      <p class="section-note">Eventos de interesse, carrinho e intenção de pedido. Os pagamentos são confirmados fora do site; estes números não representam vendas.</p>
+      <div class="report-grid">
+        <section class="panel"><h2>Interações por seção da loja</h2><div id="shop-events"></div></section>
+        <section class="panel"><h2>Produtos visualizados</h2><div id="shop-products"></div></section>
+        <section class="panel"><h2>Formatos adicionados ao carrinho</h2><div id="shop-formats"></div></section>
+        <section class="panel"><h2>Produtos de interesse no WhatsApp</h2><div id="shop-orders"></div></section>
+        <section class="panel"><h2>Produtos adicionados ao carrinho</h2><div id="shop-cart"></div></section>
+        <section class="panel"><h2>Produtos em revisão do pedido</h2><div id="shop-checkout"></div></section>
+      </div>
+      <details class="panel report-setup">
+        <summary>Configuração de dimensões personalizadas</summary>
+        <p class="section-note">No GA4, acesse Administrador → Exibição de dados → Definições personalizadas. Crie as dimensões abaixo com escopo <strong>Evento</strong> para habilitar os relatórios detalhados.</p>
+        <table><thead><tr><th>Nome da dimensão</th><th>Parâmetro do evento</th></tr></thead><tbody><tr><td>Obra</td><td><code>work_title</code></td></tr><tr><td>Canal de contato</td><td><code>contact_channel</code></td></tr><tr><td>Filtro</td><td><code>filter_option</code></td></tr><tr><td>Produto consultado</td><td><code>shop_item</code></td></tr></tbody></table>
+        <p><a href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer">Abrir Google Analytics ↗</a></p>
+      </details>
       <p class="note">A coleta pública está configurada sem armazenamento analítico ou publicitário. As métricas de visitantes, sessões e origens podem estar incompletas; dados recentes podem demorar a aparecer no GA4.</p>
     </section>
   </main>
