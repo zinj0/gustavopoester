@@ -28,6 +28,20 @@
     "background": "magenta"
   },
   {
+    "id": "2618",
+    "year": "2026",
+    "title": "Candelabro",
+    "series": "Velas",
+    "technique": "Parafina pigmentada",
+    "dimensions": "70x70x25",
+    "completedAt": "",
+    "image": "../images/obras/Candelabro.png",
+    "orientation": "vertical",
+    "availability": "",
+    "spatiality": "escultura",
+    "background": ""
+  },
+  {
     "id": "2616",
     "year": "2026",
     "title": "Herzog",
@@ -114,10 +128,9 @@
   {
     "id": "2609",
     "year": "2026",
-    "title": "Vela #1",
-    "hidden": true,
+    "title": "Vela I",
     "series": "Velas",
-    "technique": "Parafina e cera pigmentada",
+    "technique": "Parafina pigmentada",
     "dimensions": "40x40x40",
     "completedAt": "24/04/2026",
     "image": "../images/obras/Vela 1.png",
@@ -213,7 +226,7 @@
   {
     "id": "2602",
     "year": "2026",
-    "title": "Globo #1",
+    "title": "Globo I",
     "series": "Globos",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
@@ -311,7 +324,7 @@
   {
     "id": "2517",
     "year": "2025",
-    "title": "Merengue #3",
+    "title": "Merengue III",
     "series": "Merengues",
     "technique": "Óleo sobre tela",
     "dimensions": "50x70",
@@ -353,7 +366,7 @@
   {
     "id": "2514",
     "year": "2025",
-    "title": "Merengue #2",
+    "title": "Merengue II",
     "series": "Merengues",
     "technique": "Óleo sobre tela",
     "dimensions": "30x25",
@@ -381,7 +394,7 @@
   {
     "id": "2512",
     "year": "2025",
-    "title": "Merengue #1",
+    "title": "Merengue I",
     "series": "Merengues",
     "technique": "Óleo sobre tela",
     "dimensions": "50x70",
@@ -523,7 +536,7 @@
   {
     "id": "2502",
     "year": "2025",
-    "title": "Torta #3",
+    "title": "Torta III",
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",
@@ -537,7 +550,7 @@
   {
     "id": "2501",
     "year": "2025",
-    "title": "Anjo #3",
+    "title": "Anjo III",
     "series": "Anjos",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
@@ -551,7 +564,7 @@
   {
     "id": "24",
     "year": "2024",
-    "title": "Torta #2",
+    "title": "Torta II",
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
@@ -565,7 +578,7 @@
   {
     "id": "25",
     "year": "2024",
-    "title": "Torta #1",
+    "title": "Torta I",
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "30x40",

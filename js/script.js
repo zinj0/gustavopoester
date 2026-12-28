@@ -527,16 +527,9 @@ function formatDimensions(dimensions) {
 
 }
 
-function isAvailable(availability) {
-
-    return (availability || "").trim().toLowerCase().startsWith("disp");
-
-}
-
-function collectionKey(work) {
-
-    return isAvailable(work.availability) ? "artistCollection" : "privateCollection";
-
+function workCollection(work) {
+    if (!work.availability) return "";
+    return work.availability.trim().toLowerCase().startsWith("disp") ? "artist" : "private";
 }
 
 function normalizeFilterValue(value) {
@@ -572,11 +565,13 @@ function translateTechnique(technique) {
         es: {
             "oleo sobre tela": "óleo sobre tela",
             "oleo e poliuretano sobre tela": "óleo y poliuretano sobre tela",
+            "parafina pigmentada": "parafina pigmentada",
             "parafina e tinta de artesanato": "parafina y pintura artesanal"
         },
         en: {
             "oleo sobre tela": "oil on canvas",
             "oleo e poliuretano sobre tela": "oil and polyurethane on canvas",
+            "parafina pigmentada": "pigmented paraffin",
             "parafina e tinta de artesanato": "paraffin and craft paint"
         }
     };
@@ -677,7 +672,7 @@ if (worksGrid && window.worksCatalog) {
         card.dataset.series = work.series || "";
         card.dataset.orientation = work.orientation || "";
         card.dataset.spatiality = work.spatiality || "";
-        card.dataset.collection = isAvailable(work.availability) ? "artist" : "private";
+        card.dataset.collection = workCollection(work);
         card.dataset.background = work.background || "";
 
         if (work.image) {
@@ -1230,7 +1225,8 @@ if (workCards.length && workLightbox) {
 
             }
 
-            workLightboxCollection.textContent = sharedTranslations[currentLang][collectionKey(work)];
+            const collection = card.dataset.collection;
+            workLightboxCollection.textContent = collection ? sharedTranslations[currentLang][collection + "Collection"] : "";
 
             workLightbox.classList.add("open");
             workLightbox.setAttribute("aria-hidden", "false");

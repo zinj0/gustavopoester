@@ -976,6 +976,24 @@ body{
     object-fit:cover;
 }
 
+.work-card[data-series="Velas"]{
+    overflow:clip;
+}
+
+.work-card[data-title="Vela I"] img{
+    --zoom:1.6;
+}
+
+.work-card[data-title="Candelabro"] img{
+    --zoom:1.2;
+}
+
+.work-card[data-series="Velas"] img{
+    object-fit:contain;
+    transform:scale(var(--zoom,1));
+    clip-path:inset(calc(50% - 50% / var(--zoom,1)));
+}
+
 .work-card-placeholder{
     background:transparent;
 }
@@ -1742,6 +1760,11 @@ nav{
 .works-toolbar{
     top:0;
     padding:0 64px 10px 24px;
+}
+
+@media(max-width:920px){
+    .works-toolbar{gap:20px;font-size:.8125rem}
+    .works-toolbar > .works-series{gap:12px}
 }
 
 .works-grid{
