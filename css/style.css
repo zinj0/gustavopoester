@@ -988,6 +988,10 @@ body{
     --zoom:1.2;
 }
 
+.work-card[data-title="Jogo do Entrudo"] img{
+    --zoom:1.3;
+}
+
 .work-card[data-series="Velas"] img{
     object-fit:contain;
     transform:scale(var(--zoom,1));
@@ -1139,6 +1143,7 @@ body{
     opacity:1;
     visibility:visible;
     pointer-events:auto;
+    transition:opacity .18s;
 }
 
 .work-lightbox-content{
@@ -1157,6 +1162,74 @@ body{
     max-width:88vw;
     max-height:78vh;
     object-fit:contain;
+}
+
+.work-gallery:focus{outline:none}
+
+.work-gallery.has-details{
+    display:flex;
+    gap:clamp(12px,2vw,24px);
+    width:min(88vw,155dvh);
+    overflow-x:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    cursor:grab;
+    user-select:none;
+}
+
+.work-gallery.has-details .work-lightbox-image{
+    flex:none;
+    height:min(76dvh,106vw);
+    max-width:82vw;
+}
+
+.work-gallery.has-details video.work-lightbox-image{
+    aspect-ratio:3 / 4;
+    object-fit:cover;
+}
+
+.work-gallery[data-title="Catedral I"] > img:not(#workLightboxImage){
+    filter:url(#catedral-white-balance);
+}
+
+.work-gallery[data-title="Torta #16"] video.work-lightbox-image{
+    height:min(76dvh,calc(82vw * 480 / 508));
+    align-self:center;
+}
+
+.work-gallery[data-title="Torta #17"] .work-lightbox-image{
+    height:min(76dvh,54.6667vw);
+}
+
+.work-gallery[data-title="Merengue #4"] .work-lightbox-image:not(#workLightboxImage),
+.work-gallery[data-title="Jogo do Entrudo"] video.work-lightbox-image{
+    height:min(76dvh,calc(82vw * 9 / 8));
+    align-self:center;
+}
+
+.work-gallery[data-title="Jogo do Entrudo"],
+.work-gallery[data-title="Vela I"]{
+    background:white;
+}
+
+.work-gallery[data-title="Vela I"] .work-lightbox-image{
+    height:min(76dvh,102.5vw);
+}
+
+/* Keep the rightmost 90% of the 4:3 cover. */
+.work-gallery[data-title="Vela I"] #workLightboxImage{
+    aspect-ratio:6 / 5;
+    height:min(76dvh,68.333vw);
+    align-self:center;
+    object-fit:cover;
+    object-position:right center;
+}
+
+.work-lightbox-image > img{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
 }
 
 .work-lightbox-art{
@@ -1454,6 +1527,7 @@ body{
     align-items:center;
 }
 
+.work-gallery.is-dragging,
 .expo-gallery.is-dragging{
     cursor:grabbing;
 }

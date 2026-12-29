@@ -25,7 +25,7 @@
 
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../css/style.css?v=obras-velas-4">
+    <link rel="stylesheet" href="../css/style.css?v=galeria-12">
 
     <!-- Ícones -->
     <script src="https://kit.fontawesome.com/6c59f4f0c8.js" crossorigin="anonymous"></script>
@@ -252,11 +252,21 @@
 
     </main>
 
-    <div class="work-lightbox" id="workLightbox" aria-hidden="true">
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <filter id="catedral-white-balance" color-interpolation-filters="sRGB">
+            <feComponentTransfer>
+                <feFuncR type="linear" slope="0.975"/>
+                <feFuncB type="linear" slope="1.04"/>
+            </feComponentTransfer>
+        </filter>
+    </svg>
+    <div class="work-lightbox" id="workLightbox" role="dialog" aria-modal="true" aria-labelledby="workLightboxInfo" aria-hidden="true">
 
         <figure class="work-lightbox-content">
 
-            <img class="work-lightbox-image" id="workLightboxImage" src="" alt="">
+            <div class="work-gallery" id="workGallery" tabindex="-1">
+                <img class="work-lightbox-image" id="workLightboxImage" alt="" draggable="false">
+            </div>
 
             <div class="work-lightbox-art" id="workLightboxArt"></div>
 
@@ -307,8 +317,8 @@
 
     <!-- JS -->
 
-    <script src="../data/obras.js?v=acervo-13"></script>
-    <script src="../js/script.js?v=obras-velas-2"></script>
+    <script src="../data/obras.js?v=acervo-42"></script>
+    <script src="../js/script.js?v=galeria-7"></script>
 
 </body>
 

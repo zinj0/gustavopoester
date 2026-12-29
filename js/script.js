@@ -184,6 +184,7 @@ const sharedTranslations = {
         collectiveExhibitions: "Exposições coletivas",
         imageCreditsPrefix: "Imagens:",
         expoGalleryLabel: "Galeria da exposição",
+        workDetail: "Detalhe",
         openExhibitionGallery: "Abrir galeria da exposição",
         enlargeMedia: "Ampliar",
         openExternalArticle: "Abrir matéria externa",
@@ -241,6 +242,7 @@ const sharedTranslations = {
         collectiveExhibitions: "Exposiciones colectivas",
         imageCreditsPrefix: "Imágenes:",
         expoGalleryLabel: "Galería de la exposición",
+        workDetail: "Detalle",
         openExhibitionGallery: "Abrir galería de la exposición",
         enlargeMedia: "Ampliar",
         openExternalArticle: "Abrir nota externa",
@@ -298,6 +300,7 @@ const sharedTranslations = {
         collectiveExhibitions: "Group exhibitions",
         imageCreditsPrefix: "Images:",
         expoGalleryLabel: "Exhibition gallery",
+        workDetail: "Detail",
         openExhibitionGallery: "Open exhibition gallery",
         enlargeMedia: "Enlarge",
         openExternalArticle: "Open external article",
@@ -560,18 +563,21 @@ function translateTechnique(technique) {
         pt: {
             "oleo sobre tela": "óleo sobre tela",
             "oleo e poliuretano sobre tela": "óleo e poliuretano sobre tela",
+            "parafina pigmentada e monitor lcd": "parafina pigmentada e monitor LCD",
             "parafina e tinta de artesanato": "parafina e tinta de artesanato"
         },
         es: {
             "oleo sobre tela": "óleo sobre tela",
             "oleo e poliuretano sobre tela": "óleo y poliuretano sobre tela",
             "parafina pigmentada": "parafina pigmentada",
+            "parafina pigmentada e monitor lcd": "parafina pigmentada y monitor LCD",
             "parafina e tinta de artesanato": "parafina y pintura artesanal"
         },
         en: {
             "oleo sobre tela": "oil on canvas",
             "oleo e poliuretano sobre tela": "oil and polyurethane on canvas",
             "parafina pigmentada": "pigmented paraffin",
+            "parafina pigmentada e monitor lcd": "pigmented paraffin and LCD monitor",
             "parafina e tinta de artesanato": "paraffin and craft paint"
         }
     };
@@ -1167,6 +1173,30 @@ if (backToTopButton && worksPage) {
 
 }
 
+function enableGalleryScroll(lightbox, gallery) {
+    lightbox.addEventListener("wheel", event => {
+        if (event.ctrlKey || gallery.scrollWidth <= gallery.clientWidth) return;
+        const delta = Math.abs(event.deltaX) >= Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        event.preventDefault();
+        gallery.scrollLeft += delta * (event.deltaMode === 1 ? 16 : 1);
+    }, {passive:false});
+
+    let startX, startScroll;
+    gallery.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "mouse" || event.button !== 0 || gallery.scrollWidth <= gallery.clientWidth) return;
+        startX = event.clientX;
+        startScroll = gallery.scrollLeft;
+        gallery.setPointerCapture(event.pointerId);
+        gallery.classList.add("is-dragging");
+    });
+    gallery.addEventListener("pointermove", event => {
+        if (gallery.classList.contains("is-dragging")) {
+            gallery.scrollLeft = startScroll + startX - event.clientX;
+        }
+    });
+    gallery.addEventListener("lostpointercapture", () => gallery.classList.remove("is-dragging"));
+}
+
 const workCards = document.querySelectorAll(".work-card");
 const workLightbox = document.getElementById("workLightbox");
 const workLightboxArt = document.getElementById("workLightboxArt");
@@ -1174,7 +1204,32 @@ const workLightboxImage = document.getElementById("workLightboxImage");
 const workLightboxInfo = document.getElementById("workLightboxInfo");
 const workLightboxCollection = document.getElementById("workLightboxCollection");
 
+function galleryVideo(media, label) {
+    const video = document.createElement("video");
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.draggable = false;
+    video.preload = "none";
+    if (media.poster) video.poster = encodeImagePath(media.poster);
+    video.src = encodeImagePath(media.src);
+    video.setAttribute("aria-label", localizedText(media.alt) || label);
+    return video;
+}
+
 if (workCards.length && workLightbox) {
+    const gallery = document.getElementById("workGallery");
+    enableGalleryScroll(workLightbox, gallery);
+    const videoObserver = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+            if (isIntersecting && workLightbox.classList.contains("open") && gallery.contains(target)) {
+                target.play().catch(() => {});
+            } else {
+                target.pause();
+            }
+        }
+    }, {root:gallery});
+    let opener;
 
     workCards.forEach(card => {
 
@@ -1182,18 +1237,45 @@ if (workCards.length && workLightbox) {
 
             const cardImage = card.querySelector("img");
             const work = card.workData || {};
+            const details = work.details || [];
+            opener = card;
+            gallery.replaceChildren();
+            gallery.dataset.title = work.title;
+            gallery.classList.toggle("has-details", details.length > 0);
+            gallery.hidden = !cardImage;
 
             workLightboxArt.className = "work-lightbox-art";
             workLightboxArt.style.backgroundImage = "";
-            workLightboxImage.removeAttribute("src");
-            workLightboxImage.alt = "";
-            workLightboxImage.hidden = true;
-
             if (cardImage) {
-
-                workLightboxImage.src = cardImage.src;
-                workLightboxImage.alt = cardImage.alt || plainWorkCaption(work) || "Obra de Gustavo Poester";
-                workLightboxImage.hidden = false;
+                if (work.showCoverInGallery !== false || !details.length) {
+                    workLightboxImage.src = cardImage.src;
+                    workLightboxImage.alt = cardImage.alt || plainWorkCaption(work) || "Obra de Gustavo Poester";
+                    gallery.appendChild(workLightboxImage);
+                }
+                details.forEach((detail, index) => {
+                    if (detail.type === "video") {
+                        const video = galleryVideo(detail, work.title);
+                        video.className = "work-lightbox-image";
+                        if (detail.aspectRatio) video.style.aspectRatio = detail.aspectRatio;
+                        gallery.appendChild(video);
+                        videoObserver.observe(video);
+                        return;
+                    }
+                    const image = new Image();
+                    image.draggable = false;
+                    image.alt = localizedText(detail.alt) ||
+                        work.title + ": " + sharedTranslations[currentLang].workDetail + " " + (index + 1);
+                    image.src = encodeImagePath(detail.src || detail);
+                    const frame = detail.aspectRatio ? document.createElement("div") : image;
+                    frame.className = "work-lightbox-image";
+                    if (detail.aspectRatio) {
+                        frame.style.aspectRatio = detail.aspectRatio;
+                        frame.style.overflow = "hidden";
+                        image.style.transform = `scale(${detail.zoom || 1})`;
+                        frame.appendChild(image);
+                    }
+                    gallery.appendChild(frame);
+                });
 
             } else {
 
@@ -1225,32 +1307,42 @@ if (workCards.length && workLightbox) {
 
             }
 
+            if (work.credit) {
+                workLightboxInfo.append(document.createElement("br"), localizedText(work.credit));
+            }
+
             const collection = card.dataset.collection;
             workLightboxCollection.textContent = collection ? sharedTranslations[currentLang][collection + "Collection"] : "";
 
             workLightbox.classList.add("open");
             workLightbox.setAttribute("aria-hidden", "false");
+            gallery.scrollLeft = 0;
+            gallery.focus({preventScroll:true});
 
         });
 
     });
 
-    workLightbox.addEventListener("click", (e) => {
-
-        if (e.target !== workLightbox) return;
-
+    function closeWork() {
+        videoObserver.disconnect();
+        gallery.querySelectorAll("video").forEach(video => video.pause());
         workLightbox.classList.remove("open");
+        opener?.focus({preventScroll:true});
         workLightbox.setAttribute("aria-hidden", "true");
+    }
 
+    workLightbox.addEventListener("click", event => {
+        if (event.target === workLightbox) closeWork();
     });
 
-    document.addEventListener("keydown", (e) => {
-
-        if (e.key !== "Escape") return;
-
-        workLightbox.classList.remove("open");
-        workLightbox.setAttribute("aria-hidden", "true");
-
+    workLightbox.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeWork();
+        if (event.key === "Tab") event.preventDefault();
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        if (gallery.childElementCount < 2) return;
+        const step = gallery.children[1].offsetLeft - gallery.children[0].offsetLeft;
+        gallery.scrollLeft += event.key === "ArrowRight" ? step : -step;
     });
 
 }
@@ -1285,15 +1377,8 @@ function buildExpoMediaItem(media, expo, inline = false) {
 
     if (media.type === "video" && media.src) {
 
-        const videoItem = document.createElement("video");
-        if (media.poster) videoItem.poster = encodeImagePath(media.poster);
-        videoItem.src = encodeImagePath(media.src);
-        videoItem.muted = true;
-        videoItem.loop = true;
+        const videoItem = galleryVideo(media, plainExpoCaption(expo));
         videoItem.autoplay = true;
-        videoItem.playsInline = true;
-        videoItem.draggable = false;
-        videoItem.setAttribute("aria-label", localizedText(media.alt) || plainExpoCaption(expo));
         item.appendChild(videoItem);
 
     } else if (media.type !== "video" && media.src) {
@@ -1320,34 +1405,7 @@ function buildExpoMediaItem(media, expo, inline = false) {
 
 if (expoCards.length && expoLightbox && expoGallery) {
 
-    let isDraggingExpoGallery = false;
-    let expoGalleryStartX = 0;
-    let expoGalleryStartScroll = 0;
-
-    function scrollExpoGalleryWithWheel(e) {
-
-        if (!expoLightbox.classList.contains("open") || expoGallery.childElementCount < 2) return;
-
-        const horizontalDelta = Math.abs(e.deltaX) > 0 ? e.deltaX : 0;
-        const verticalDelta = Math.abs(e.deltaY) > 0 ? e.deltaY : 0;
-        let scrollAmount = Math.abs(horizontalDelta) >= Math.abs(verticalDelta)
-            ? horizontalDelta
-            : verticalDelta;
-
-        if (!scrollAmount) return;
-
-        e.preventDefault();
-        e.stopPropagation();
-
-        scrollAmount = Math.max(-140, Math.min(140, scrollAmount * 0.65));
-
-        expoGallery.scrollBy({
-            left:scrollAmount,
-            behavior:"auto"
-        });
-
-    }
-
+    enableGalleryScroll(expoLightbox, expoGallery);
     expoCards.forEach(card => {
 
         card.addEventListener("click", () => {
@@ -1402,38 +1460,6 @@ if (expoCards.length && expoLightbox && expoGallery) {
             });
 
         });
-
-    });
-
-    expoLightbox.addEventListener("wheel", scrollExpoGalleryWithWheel, { passive:false, capture:true });
-
-    expoGallery.addEventListener("mousedown", (e) => {
-
-        if (e.button !== 0 || expoGallery.childElementCount < 2) return;
-
-        isDraggingExpoGallery = true;
-        expoGalleryStartX = e.pageX;
-        expoGalleryStartScroll = expoGallery.scrollLeft;
-        expoGallery.classList.add("is-dragging");
-        e.preventDefault();
-
-    });
-
-    expoGallery.addEventListener("mousemove", (e) => {
-
-        if (!isDraggingExpoGallery) return;
-
-        e.preventDefault();
-        expoGallery.scrollLeft = expoGalleryStartScroll - (e.pageX - expoGalleryStartX);
-
-    });
-
-    document.addEventListener("mouseup", () => {
-
-        if (!isDraggingExpoGallery) return;
-
-        isDraggingExpoGallery = false;
-        expoGallery.classList.remove("is-dragging");
 
     });
 
