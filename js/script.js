@@ -147,7 +147,7 @@ const sharedTranslations = {
         seriesCandles: "Velas",
         seriesClowns: "Palhaços",
         seriesCarousels: "Carrosséis",
-        seriesCathedral: "Catedral",
+        seriesCathedral: "Catedráis",
         seriesBurial: "O Enterro",
         seriesBurialShort: "Enterro",
         seriesMeringues: "Merengues",
@@ -206,7 +206,7 @@ const sharedTranslations = {
         seriesCandles: "Velas",
         seriesClowns: "Payasos",
         seriesCarousels: "Carruseles",
-        seriesCathedral: "Catedral",
+        seriesCathedral: "Catedrales",
         seriesBurial: "El entierro",
         seriesBurialShort: "Entierro",
         seriesMeringues: "Merengues",
@@ -266,7 +266,7 @@ const sharedTranslations = {
         seriesCandles: "Candles",
         seriesClowns: "Clowns",
         seriesCarousels: "Carousels",
-        seriesCathedral: "Cathedral",
+        seriesCathedral: "Cathedrals",
         seriesBurial: "The Burial",
         seriesBurialShort: "Burial",
         seriesMeringues: "Meringues",
@@ -511,6 +511,11 @@ if (marquee) {
 
 const worksGrid = document.getElementById("worksGrid");
 const exposGrid = document.getElementById("exposGrid");
+// Stable catalog IDs in display order, independent of titles and insertion dates.
+const workDiptychs = [
+    {left:"2605", right:"2608", wide:true}, // O Enterro, A Banda
+    {left:"2606", right:"2607"} // Merengue #7, Merengue #8
+];
 
 function encodeImagePath(path) {
 
@@ -704,6 +709,7 @@ if (worksGrid && window.worksCatalog) {
         widest.set(work.dimensions, Math.max(widest.get(work.dimensions) || 0, workGridScale(work, reference)));
     }
 
+    const cardsById = new Map();
     window.worksCatalog.forEach(work => {
         if (work.hidden) return;
 
@@ -736,14 +742,14 @@ if (worksGrid && window.worksCatalog) {
             const image = document.createElement("img");
             image.alt = plainWorkCaption(work) || "Obra de Gustavo Poester";
             image.loading = "lazy";
-            const media = window.worksMedia?.[work.image];
+            const media = work.tvPreview || window.worksMedia?.[work.image];
             if (media) {
                 image.width = media.width;
                 image.height = media.height;
                 // Thumbnail rounding must not change the measured canvas height.
                 if (widest.has(work.dimensions)) image.style.aspectRatio = media.width + " / " + media.height;
             }
-            loadWorkPhoto(image, media?.thumbnail || work.image, work.image, () => {
+            loadWorkPhoto(image, media?.frame || media?.thumbnail || work.image, work.image, () => {
                 card.classList.add("work-card-placeholder");
                 image.remove();
             });
@@ -751,6 +757,12 @@ if (worksGrid && window.worksCatalog) {
             if (work.series === "Velas") {
                 const sculpture = document.createElement("span");
                 sculpture.className = "work-sculpture";
+                if (work.tvPreview) {
+                    const screen = galleryVideo(work.tvPreview, work.title);
+                    screen.className = "work-tv";
+                    screen.setAttribute("aria-hidden", "true");
+                    sculpture.appendChild(screen);
+                }
                 sculpture.appendChild(image);
                 card.appendChild(sculpture);
             } else {
@@ -766,16 +778,17 @@ if (worksGrid && window.worksCatalog) {
         card.appendChild(buildWorkLabel(work));
 
         worksGrid.appendChild(card);
+        cardsById.set(String(work.id), card);
 
     });
 
-    for (const [left, right] of [["O Enterro", "A Banda"], ["Merengue #8", "Merengue #7"]]) {
-        const first = worksGrid.querySelector(`[data-title="${left}"]`);
-        const second = worksGrid.querySelector(`[data-title="${right}"]`);
+    for (const {left, right, wide} of workDiptychs) {
+        const first = cardsById.get(left);
+        const second = cardsById.get(right);
         if (!first || !second) continue;
         const pair = document.createElement("div");
         pair.className = "work-diptych";
-        if (left === "O Enterro") pair.classList.add("work-diptych-wide");
+        if (wide) pair.classList.add("work-diptych-wide");
         const anchor = first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? first : second;
         anchor.before(pair);
         pair.append(first, second);
@@ -1206,7 +1219,7 @@ function alignWorkCards() {
     }
     const items = [...rows.values()].flat();
     if (!mobileLayout.matches) {
-        const anchor = items.find(({card}) => card.dataset.title === "Merengue #8");
+        const anchor = items.find(({card}) => card.matches(".work-diptych:not(.work-diptych-wide):not(:has(.is-hidden)) > :first-child"));
         const pair = items.filter(({card}) => card.parentElement.classList.contains("work-diptych-wide"));
         if (anchor && pair.length === 2) {
             const [enterro, banda] = pair;
@@ -1283,7 +1296,7 @@ function positionWorkRow(row, grid) {
     }
 
     // The diptych closes symmetrically around its original midpoint.
-    const index = mobileLayout.matches ? -1 : row.findIndex(({card}, i) =>
+    const index = row.findIndex(({card}, i) =>
         card.parentElement.classList.contains("work-diptych") &&
         card.parentElement === row[i + 1]?.card.parentElement
     );
@@ -1464,6 +1477,26 @@ function galleryVideo(media, label) {
 if (workCards.length && workLightbox) {
     const gallery = document.getElementById("workGallery");
     enableGalleryScroll(workLightbox, gallery);
+    const visibleScreens = new Set();
+    function updateScreens() {
+        const paused = document.hidden || workLightbox.classList.contains("open");
+        for (const screen of visibleScreens) {
+            if (paused) screen.pause();
+            else screen.play().catch(() => {});
+        }
+    }
+    const screenObserver = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+            if (isIntersecting) visibleScreens.add(target);
+            else {
+                visibleScreens.delete(target);
+                target.pause();
+            }
+        }
+        updateScreens();
+    });
+    worksGrid.querySelectorAll(".work-tv").forEach(screen => screenObserver.observe(screen));
+    document.addEventListener("visibilitychange", updateScreens);
     const photoObserver = new IntersectionObserver(entries => {
         for (const {target, isIntersecting} of entries) {
             if (!isIntersecting || !gallery.contains(target)) continue;
@@ -1481,7 +1514,7 @@ if (workCards.length && workLightbox) {
         }
         if (preview) {
             image.fetchPriority = "high";
-            if (preview.naturalWidth && media?.thumbnail) {
+            if (preview.naturalWidth && media?.thumbnail && preview.getAttribute("src") === encodeImagePath(media.thumbnail)) {
                 // Let the cached thumbnail paint before requesting the full version.
                 image.onload = () => {
                     image.classList.add("is-loaded");
@@ -1584,6 +1617,7 @@ if (workCards.length && workLightbox) {
             workLightboxCollection.textContent = collection ? sharedTranslations[currentLang][collection + "Collection"] : "";
 
             workLightbox.classList.add("open");
+            updateScreens();
             workLightbox.setAttribute("aria-hidden", "false");
             gallery.scrollLeft = 0;
             gallery.focus({preventScroll:true});
@@ -1597,6 +1631,7 @@ if (workCards.length && workLightbox) {
         videoObserver.disconnect();
         gallery.querySelectorAll("video").forEach(video => video.pause());
         workLightbox.classList.remove("open");
+        updateScreens();
         opener?.focus({preventScroll:true});
         workLightbox.setAttribute("aria-hidden", "true");
         Promise.allSettled(workLightbox.getAnimations().map(animation => animation.finished)).then(() => {

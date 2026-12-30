@@ -987,17 +987,19 @@ body{
     display:contents;
 }
 
-@media(min-width:821px){
+@media(min-width:561px){
 .work-diptych:not(:has(.is-hidden)){
     display:grid;
-    grid-column:span 2;
+    grid-column:1 / span 2;
     grid-template-columns:repeat(2,minmax(0,1fr));
     column-gap:var(--column-gap);
     justify-self:stretch;
     align-self:start;
     justify-items:center;
 }
+}
 
+@media(min-width:821px){
 .work-diptych-wide:not(:has(.is-hidden)){
     grid-column:1 / -1;
     width:70%;
@@ -1035,6 +1037,27 @@ body{
     width:calc((100% + 2 * var(--bleed)) * 1.15);
     left:var(--shift, 0px);
     max-width:var(--available, none);
+}
+
+/* The video overlaps the inner edge of the transparent frame. */
+.work-tv{
+    position:absolute;
+    opacity:0;
+    left:25.5%;
+    top:30.8%;
+    width:54.5%;
+    height:41.6%;
+    object-fit:cover;
+    pointer-events:none;
+    clip-path:polygon(0 0, 91% 0, 100% 94%, 34% 100%, 7% 91%);
+}
+
+.work-tv:has(+ img.is-loaded){
+    opacity:1;
+}
+
+.work-tv + img{
+    position:relative;
 }
 
 /* Vela I has asymmetric transparent margins around the sculpture. */
@@ -1207,6 +1230,7 @@ body{
 }
 
 @media(prefers-reduced-motion:no-preference){
+    .work-tv,
     .work-card img,
     .work-gallery img{
         opacity:0;

@@ -3,7 +3,7 @@ window.worksCatalog = [
     "id": "2617",
     "year": "2026",
     "title": "Catedral II",
-    "series": "Catedral",
+    "series": "Catedráis",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
     "completedAt": "",
@@ -221,7 +221,14 @@ window.worksCatalog = [
       "es": "Obra realizada en colaboración con el colectivo Plano: Clara Baracat, Jo Ovadia, Leonardo Miguel & Luisa Nogueira",
       "en": "Work created in collaboration with the Plano collective: Clara Baracat, Jo Ovadia, Leonardo Miguel & Luisa Nogueira"
     },
-    "image": "../images/obras/Jogo do Entrudo/obra.png",
+    "image": "../images/obras/Jogo do Entrudo/vista.jpeg",
+    "tvPreview": {
+      "frame": "../images/obras/Jogo do Entrudo/moldura.webp",
+      "src": "../images/obras/Jogo do Entrudo/tv.mp4",
+      "poster": "../images/obras/Jogo do Entrudo/tv.jpeg",
+      "width": 1100,
+      "height": 804
+    },
     "details": [
       {
         "type": "video",
@@ -243,14 +250,7 @@ window.worksCatalog = [
         }
       },
       "../images/obras/Jogo do Entrudo/detalhe-01.jpeg",
-      {
-        "src": "../images/obras/Jogo do Entrudo/vista.jpeg",
-        "alt": {
-          "pt": "Vista de Jogo do Entrudo na parede",
-          "es": "Vista de Jogo do Entrudo en la pared",
-          "en": "View of Jogo do Entrudo mounted on the wall"
-        }
-      }
+      "../images/obras/Jogo do Entrudo/obra.png"
     ],
     "orientation": "horizontal",
     "availability": "",
@@ -261,7 +261,7 @@ window.worksCatalog = [
     "id": "2611",
     "year": "2026",
     "title": "Catedral I",
-    "series": "Catedral",
+    "series": "Catedráis",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
     "completedAt": "",
