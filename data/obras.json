@@ -3,7 +3,7 @@
     "id": "2617",
     "year": "2026",
     "title": "Catedral II",
-    "series": "Enterro",
+    "series": "Catedral",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
     "completedAt": "",
@@ -92,12 +92,11 @@
     "id": "2616",
     "year": "2026",
     "title": "Herzog",
-    "series": "Enterro",
+    "series": "",
     "technique": "Óleo sobre tela",
     "dimensions": "50x70",
     "completedAt": "10/2026",
     "image": "../images/obras/Herzog/obra.png",
-    "showCoverInGallery": false,
     "details": [
       "../images/obras/Herzog/detalhe-01.jpeg",
       "../images/obras/Herzog/detalhe-02.jpeg",
@@ -212,6 +211,7 @@
     "id": "2619",
     "year": "2026",
     "title": "Jogo do Entrudo",
+    "exhibitions": ["coreomania"],
     "series": "Velas",
     "technique": "Parafina pigmentada e monitor LCD",
     "dimensions": "60x50x40",
@@ -261,7 +261,7 @@
     "id": "2611",
     "year": "2026",
     "title": "Catedral I",
-    "series": "Enterro",
+    "series": "Catedral",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
     "completedAt": "",
@@ -306,6 +306,7 @@
     "id": "2609",
     "year": "2026",
     "title": "Vela I",
+    "exhibitions": ["enterro"],
     "series": "Velas",
     "technique": "Parafina pigmentada",
     "dimensions": "40x40x40",
@@ -351,6 +352,7 @@
     "id": "2608",
     "year": "2026",
     "title": "A Banda",
+    "exhibitions": ["enterro"],
     "series": "Enterro",
     "technique": "Óleo sobre tela",
     "dimensions": "120x140",
@@ -375,6 +377,7 @@
     "id": "2607",
     "year": "2026",
     "title": "Merengue #8",
+    "exhibitions": ["enterro"],
     "series": "Merengues",
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",
@@ -408,6 +411,7 @@
     "id": "2606",
     "year": "2026",
     "title": "Merengue #7",
+    "exhibitions": ["enterro"],
     "series": "Merengues",
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",
@@ -441,6 +445,7 @@
     "id": "2605",
     "year": "2026",
     "title": "O Enterro",
+    "exhibitions": ["enterro"],
     "series": "Enterro",
     "technique": "Óleo sobre tela",
     "dimensions": "120x140",
@@ -553,6 +558,7 @@
     "id": "2521",
     "year": "2025",
     "title": "Merengue #5",
+    "exhibitions": ["coreomania"],
     "series": "Merengue",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
@@ -567,6 +573,7 @@
     "id": "2520",
     "year": "2025",
     "title": "Torta #17",
+    "exhibitions": ["coreomania"],
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "190x120",
@@ -596,6 +603,7 @@
     "id": "2519",
     "year": "2025",
     "title": "Torta #16",
+    "exhibitions": ["coreomania"],
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "90x120",
@@ -663,7 +671,17 @@
     "technique": "Óleo sobre tela",
     "dimensions": "50x70",
     "completedAt": "17/09/2025",
-    "image": "../images/obras/Merengue #3.jpeg",
+    "image": "../images/obras/Merengue #3/obra.jpeg",
+    "details": [
+      {
+        "src": "../images/obras/Merengue #3/atelie.jpeg",
+        "alt": {
+          "pt": "Merengue III em processo no chão do ateliê",
+          "es": "Merengue III en proceso en el suelo del taller",
+          "en": "Merengue III in progress on the studio floor"
+        }
+      }
+    ],
     "orientation": "vertical",
     "availability": "disp.",
     "spatiality": "pintura",
@@ -705,6 +723,7 @@
     "id": "2515",
     "year": "2025",
     "title": "Torta #14",
+    "exhibitions": ["enterro"],
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",
@@ -807,7 +826,17 @@
     "technique": "Óleo sobre tela",
     "dimensions": "140x100",
     "completedAt": "11/05/2025",
-    "image": "../images/obras/Torta #11.jpeg",
+    "image": "../images/obras/Torta #11/obra.jpeg",
+    "details": [
+      {
+        "src": "../images/obras/Torta #11/atelie.jpeg",
+        "alt": {
+          "pt": "Torta #11 no ateliê, com a paleta de tintas em primeiro plano",
+          "es": "Torta #11 en el taller, con la paleta de pintura en primer plano",
+          "en": "Torta #11 in the studio with the paint palette in the foreground"
+        }
+      }
+    ],
     "orientation": "horizontal",
     "availability": "disp.",
     "spatiality": "pintura",
@@ -851,7 +880,17 @@
     "technique": "Óleo sobre tela",
     "dimensions": "65x100",
     "completedAt": "03/05/2025",
-    "image": "../images/obras/Torta #8.jpeg",
+    "image": "../images/obras/Torta #8/vista-sem-bordas.webp",
+    "details": [
+      {
+        "src": "../images/obras/Torta #8/detalhe-01.jpeg",
+        "alt": {
+          "pt": "Detalhe do cupido vermelho de Torta #8",
+          "es": "Detalle del cupido rojo de Torta #8",
+          "en": "Detail of the red cupid in Torta #8"
+        }
+      }
+    ],
     "orientation": "vertical",
     "availability": "disp.",
     "spatiality": "pintura",
@@ -861,11 +900,22 @@
     "id": "2506",
     "year": "2025",
     "title": "Torta #7",
+    "exhibitions": ["enterro"],
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",
     "completedAt": "11/02/2025",
-    "image": "../images/obras/Torta #7.jpeg",
+    "image": "../images/obras/Torta #7/obra.jpeg",
+    "details": [
+      {
+        "src": "../images/obras/Torta #7/detalhe-01.jpeg",
+        "alt": {
+          "pt": "Detalhe das pinceladas em rosa e branco de Torta #7",
+          "es": "Detalle de las pinceladas en rosa y blanco de Torta #7",
+          "en": "Detail of the pink and white brushstrokes in Torta #7"
+        }
+      }
+    ],
     "orientation": "vertical",
     "availability": "disp.",
     "spatiality": "pintura",
@@ -875,6 +925,7 @@
     "id": "2505",
     "year": "2025",
     "title": "Torta #6",
+    "exhibitions": ["enterro"],
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",
@@ -889,6 +940,7 @@
     "id": "2504",
     "year": "2025",
     "title": "Torta #5",
+    "exhibitions": ["enterro"],
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",
@@ -907,7 +959,25 @@
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",
     "completedAt": "26/01/2025",
-    "image": "../images/obras/Torta #4.jpeg",
+    "image": "../images/obras/Torta #4/obra.jpeg",
+    "details": [
+      {
+        "src": "../images/obras/Torta #4/detalhe-01.webp",
+        "alt": {
+          "pt": "Detalhe das pinceladas e pérolas azuis de Torta #4",
+          "es": "Detalle de las pinceladas y perlas azules de Torta #4",
+          "en": "Detail of the brushstrokes and blue pearls in Torta #4"
+        }
+      },
+      {
+        "src": "../images/obras/Torta #4/detalhe-02.webp",
+        "alt": {
+          "pt": "Detalhe do cavaleiro de Torta #4",
+          "es": "Detalle del jinete de Torta #4",
+          "en": "Detail of the rider in Torta #4"
+        }
+      }
+    ],
     "orientation": "vertical",
     "availability": "disp.",
     "spatiality": "pintura",
@@ -917,6 +987,7 @@
     "id": "2502",
     "year": "2025",
     "title": "Torta III",
+    "exhibitions": ["enterro"],
     "series": "Tortas",
     "technique": "Óleo sobre tela",
     "dimensions": "40x50",

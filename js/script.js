@@ -147,6 +147,7 @@ const sharedTranslations = {
         seriesCandles: "Velas",
         seriesClowns: "Palhaços",
         seriesCarousels: "Carrosséis",
+        seriesCathedral: "Catedral",
         seriesBurial: "O Enterro",
         seriesBurialShort: "Enterro",
         seriesMeringues: "Merengues",
@@ -162,6 +163,7 @@ const sharedTranslations = {
         filters: "Filtros",
         noWorks: "Nenhuma obra com esses filtros.",
         filterYear: "Ano:",
+        filterExhibitions: "Exposições:",
         filterBackground: "Fundo:",
         filterMagenta: "Magenta",
         filterGreenBackground: "Verde",
@@ -204,6 +206,7 @@ const sharedTranslations = {
         seriesCandles: "Velas",
         seriesClowns: "Payasos",
         seriesCarousels: "Carruseles",
+        seriesCathedral: "Catedral",
         seriesBurial: "El entierro",
         seriesBurialShort: "Entierro",
         seriesMeringues: "Merengues",
@@ -219,6 +222,7 @@ const sharedTranslations = {
         filters: "Filtros",
         noWorks: "No hay obras con estos filtros.",
         filterYear: "Año:",
+        filterExhibitions: "Exposiciones:",
         filterBackground: "Fondo:",
         filterMagenta: "Magenta",
         filterGreenBackground: "Verde",
@@ -262,6 +266,7 @@ const sharedTranslations = {
         seriesCandles: "Candles",
         seriesClowns: "Clowns",
         seriesCarousels: "Carousels",
+        seriesCathedral: "Cathedral",
         seriesBurial: "The Burial",
         seriesBurialShort: "Burial",
         seriesMeringues: "Meringues",
@@ -277,6 +282,7 @@ const sharedTranslations = {
         filters: "Filters",
         noWorks: "No works match these filters.",
         filterYear: "Year:",
+        filterExhibitions: "Exhibitions:",
         filterBackground: "Background:",
         filterMagenta: "Magenta",
         filterGreenBackground: "Green",
@@ -604,23 +610,28 @@ function plainWorkCaption(work) {
 
 }
 
-function buildWorkLabel(work) {
-
-    const label = document.createElement("span");
-    label.className = "work-label";
-
+function setWorkCaption(label, work) {
+    const info = workCaptionParts(work);
     const title = document.createElement("strong");
     title.textContent = work.title || "";
-    label.appendChild(title);
+    const medium = document.createElement("span");
+    medium.textContent = info.slice(0, -2).join(", ");
+    const measurements = document.createElement("span");
+    measurements.textContent = info.slice(-2).join(", ");
+    label.replaceChildren();
+    const groups = [title, medium, measurements].filter(group => group.textContent);
+    groups.forEach((group, index) => {
+        group.className = "work-caption-part";
+        if (index) label.append(" ");
+        if (index < groups.length - 1) group.append(",");
+        label.append(group);
+    });
+}
 
-    const info = workCaptionParts(work).join(", ");
-
-    if (info) {
-
-        label.append(`, ${info}`);
-
-    }
-
+function buildWorkLabel(work) {
+    const label = document.createElement("span");
+    label.className = "work-label";
+    setWorkCaption(label, work);
     return label;
 
 }
@@ -658,7 +669,40 @@ function updateWorkLabels() {
 
 }
 
+function workGridScale(work, reference) {
+    const [width, height] = (work.dimensions || "").split("x").map(Number);
+    if (!(width > 0 && height > 0)) return 1;
+
+    // One grid column represents Catedral II. Soften the area contrast below it.
+    const relativeArea = (width * height) / (90 * 120);
+    const smallWorkBoost = Math.min(1, relativeArea) ** -0.25;
+    const media = window.worksMedia?.[work.image];
+    if (reference && media && work.spatiality === "pintura") {
+        const scale = height / 120 * (reference.height / reference.width);
+        return scale * (media.width / media.height) * smallWorkBoost;
+    }
+    return width / 90 * smallWorkBoost;
+}
+
+function loadWorkPhoto(image, source, original, onError = null) {
+    image.decoding = "async";
+    image.onload = () => image.classList.add("is-loaded");
+    image.onerror = source === original ? onError : () => {
+        image.onerror = onError;
+        image.src = encodeImagePath(original);
+    };
+    image.src = encodeImagePath(source);
+}
+
 if (worksGrid && window.worksCatalog) {
+    const cathedral = window.worksCatalog.find(work => work.title === "Catedral II");
+    const reference = window.worksMedia?.[cathedral?.image];
+    // Limit each format as a group so wider photographs keep the same height.
+    const widest = new Map();
+    for (const work of window.worksCatalog) {
+        if (work.hidden || !["90x120", "120x140"].includes(work.dimensions)) continue;
+        widest.set(work.dimensions, Math.max(widest.get(work.dimensions) || 0, workGridScale(work, reference)));
+    }
 
     window.worksCatalog.forEach(work => {
         if (work.hidden) return;
@@ -676,6 +720,12 @@ if (worksGrid && window.worksCatalog) {
         card.dataset.info = workCaptionParts(work).join(", ");
         card.dataset.year = work.year || "";
         card.dataset.series = work.series || "";
+        card.dataset.dimensions = work.dimensions || "";
+        const scale = workGridScale(work, reference);
+        card.style.setProperty("--work-scale", scale);
+        if (widest.has(work.dimensions)) {
+            card.style.setProperty("--width-share", scale / widest.get(work.dimensions));
+        }
         card.dataset.orientation = work.orientation || "";
         card.dataset.spatiality = work.spatiality || "";
         card.dataset.collection = workCollection(work);
@@ -684,18 +734,28 @@ if (worksGrid && window.worksCatalog) {
         if (work.image) {
 
             const image = document.createElement("img");
-            image.src = encodeImagePath(work.image);
             image.alt = plainWorkCaption(work) || "Obra de Gustavo Poester";
             image.loading = "lazy";
-
-            image.addEventListener("error", () => {
-
+            const media = window.worksMedia?.[work.image];
+            if (media) {
+                image.width = media.width;
+                image.height = media.height;
+                // Thumbnail rounding must not change the measured canvas height.
+                if (widest.has(work.dimensions)) image.style.aspectRatio = media.width + " / " + media.height;
+            }
+            loadWorkPhoto(image, media?.thumbnail || work.image, work.image, () => {
                 card.classList.add("work-card-placeholder");
                 image.remove();
-
             });
 
-            card.appendChild(image);
+            if (work.series === "Velas") {
+                const sculpture = document.createElement("span");
+                sculpture.className = "work-sculpture";
+                sculpture.appendChild(image);
+                card.appendChild(sculpture);
+            } else {
+                card.appendChild(image);
+            }
 
         } else {
 
@@ -708,6 +768,18 @@ if (worksGrid && window.worksCatalog) {
         worksGrid.appendChild(card);
 
     });
+
+    for (const [left, right] of [["O Enterro", "A Banda"], ["Merengue #8", "Merengue #7"]]) {
+        const first = worksGrid.querySelector(`[data-title="${left}"]`);
+        const second = worksGrid.querySelector(`[data-title="${right}"]`);
+        if (!first || !second) continue;
+        const pair = document.createElement("div");
+        pair.className = "work-diptych";
+        if (left === "O Enterro") pair.classList.add("work-diptych-wide");
+        const anchor = first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? first : second;
+        anchor.before(pair);
+        pair.append(first, second);
+    }
 
 }
 
@@ -1096,20 +1168,169 @@ function selectedFilters() {
 
 }
 
+function alignWorkCards() {
+    // Dense placement can move a work to an earlier row or span two columns.
+    // Measure the centers of the grid slots before aligning their contents.
+    const cards = [...workCards].filter(card => !card.classList.contains("is-hidden"));
+    cards.forEach(card => {
+        card.style.removeProperty("justify-self");
+        card.style.removeProperty("--nudge");
+        const sculpture = card.querySelector(".work-sculpture");
+        sculpture?.style.removeProperty("--available");
+        sculpture?.style.removeProperty("--shift");
+    });
+    const grid = worksGrid.getBoundingClientRect();
+    const center = grid.left + grid.width / 2;
+    const alignments = cards.map(card => {
+        const rect = card.getBoundingClientRect();
+        const offset = rect.left + rect.width / 2 - center;
+        return Math.abs(offset) < 1 ? "center" : offset < 0 ? "start" : "end";
+    });
+    cards.forEach((card, index) => {
+        card.style.justifySelf = alignments[index];
+        if (card.dataset.series === "Velas") {
+            card.style.setProperty("--caption-align", alignments[index]);
+        }
+    });
+
+    const rows = new Map();
+    for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        const sculpture = card.querySelector(".work-sculpture");
+        if (!rows.has(rect.top)) rows.set(rect.top, []);
+        rows.get(rect.top).push({card, rect, sculpture, photo:sculpture?.getBoundingClientRect()});
+    }
+    for (const row of rows.values()) {
+        row.sort((a, b) => a.rect.left - b.rect.left);
+        positionWorkRow(row, grid);
+    }
+    const items = [...rows.values()].flat();
+    if (!mobileLayout.matches) {
+        const anchor = items.find(({card}) => card.dataset.title === "Merengue #8");
+        const pair = items.filter(({card}) => card.parentElement.classList.contains("work-diptych-wide"));
+        if (anchor && pair.length === 2) {
+            const [enterro, banda] = pair;
+            const right = grid.right - parseFloat(getComputedStyle(worksGrid).paddingRight);
+            const shift = Math.min(anchor.x - enterro.x, right - banda.x - banda.width);
+            enterro.x += shift;
+            banda.x += shift;
+        }
+    }
+    applyWorkPositions(items);
+
+    // A filtered grid can start in any year, and dense placement can reorder cards.
+    const firstByYear = new Map();
+    for (const [, row] of [...rows].sort(([a], [b]) => a - b)) {
+        for (const {card} of row) {
+            const year = card.dataset.year;
+            if (year && !firstByYear.has(year)) firstByYear.set(year, card);
+        }
+    }
+    yearMarkers = [...firstByYear.values()];
+    updateWorksYear();
+}
+
+function positionWorkRow(row, grid) {
+    const gap = 16;
+    const first = row[0];
+    const last = row[row.length - 1];
+    const inset = 12;
+    const sculptures = row.filter(item => item.sculpture);
+    const edgeCount = Number(!!first.sculpture) + Number(!!last.sculpture);
+    const total = row.reduce((sum, item) => sum + (item.photo || item.rect).width, 0);
+    const required = total + (row.length - 1) * gap;
+    let left = first.sculpture ? grid.left + inset : first.rect.left;
+    let right = last.sculpture ? grid.right - inset : last.rect.right;
+    let excess = Math.max(0, required - (right - left));
+
+    // Keep the outer paintings anchored. Allow only the sculptural tips to bleed.
+    if (excess && row.length > 1) {
+        if (edgeCount) {
+            const bleed = Math.min(excess / edgeCount, inset + grid.width * .04);
+            if (first.sculpture) left -= bleed;
+            if (last.sculpture) right += bleed;
+            excess -= bleed * edgeCount;
+        } else if (!sculptures.length) {
+            left -= excess / 2;
+            right += excess / 2;
+        }
+    }
+    const sculptureWidth = sculptures.reduce((sum, item) => sum + item.photo.width, 0);
+    const scale = sculptureWidth ? 1 - excess / sculptureWidth : 1;
+    for (const item of row) {
+        item.width = item.photo ? item.photo.width * scale : item.rect.width;
+        item.x = item.rect.left;
+    }
+
+    if (row.length === 1) {
+        if (first.sculpture) {
+            const centered = first.photo.left + (first.photo.width - first.width) / 2;
+            first.x = Math.max(left, Math.min(centered, right - first.width));
+        }
+    } else {
+        first.x = left;
+        last.x = right - last.width;
+        // Ignore the outer tips for optical centering, but keep the real images apart.
+        if (row.length === 3) {
+            const middle = row[1];
+            const min = first.x + first.width + gap;
+            const max = last.x - middle.width - gap;
+            const insetLeft = first.sculpture ? first.width * .12 : 0;
+            const insetRight = last.sculpture ? last.width * .12 : 0;
+            const target = (min + max - insetLeft + insetRight) / 2;
+            middle.x = Math.max(min, Math.min(target, max));
+        }
+    }
+
+    // The diptych closes symmetrically around its original midpoint.
+    const index = mobileLayout.matches ? -1 : row.findIndex(({card}, i) =>
+        card.parentElement.classList.contains("work-diptych") &&
+        card.parentElement === row[i + 1]?.card.parentElement
+    );
+    if (index >= 0) {
+        const a = row[index], b = row[index + 1];
+        const pairGap = Math.max(gap, Math.min(32, a.width * .1));
+        const start = index ? first.x + first.width + gap : left;
+        const end = b === last ? right : last.x - gap;
+        const space = Math.min(pairGap, end - start - a.width - b.width);
+        const midpoint = (a.rect.left + b.rect.right) / 2;
+        const width = a.width + space + b.width;
+        a.x = Math.max(start, Math.min(midpoint - width / 2, end - width));
+        b.x = a.x + a.width + space;
+    }
+
+}
+
+function applyWorkPositions(items) {
+    for (const {card, rect, sculpture, photo, x, width} of items) {
+        if (sculpture) {
+            const centered = photo.left + (photo.width - width) / 2;
+            sculpture.style.setProperty("--shift", (x - centered) + "px");
+            if (width < photo.width) sculpture.style.setProperty("--available", width + "px");
+        } else {
+            card.style.setProperty("--nudge", (x - rect.left) + "px");
+        }
+    }
+}
+
 function renderWorkFilters() {
     const filters = Object.entries(selectedFilters());
     let hasMatches = false;
 
     workCards.forEach(card => {
-        const matches = filters.every(([name, values]) =>
-            values.includes(normalizeFilterValue(card.dataset[name]))
-        );
+        const matches = filters.every(([name, values]) => {
+            if (name === "exhibitions") {
+                return card.workData.exhibitions?.some(exhibition => values.includes(exhibition));
+            }
+            return values.includes(normalizeFilterValue(card.dataset[name]));
+        });
         card.classList.toggle("is-hidden", !matches);
         if (matches) hasMatches = true;
     });
 
     emptyWorks.hidden = hasMatches;
     worksPage.scrollTop = 0;
+    alignWorkCards();
 }
 
 let filterExit;
@@ -1198,6 +1419,29 @@ function enableGalleryScroll(lightbox, gallery) {
 }
 
 const workCards = document.querySelectorAll(".work-card");
+const worksYear = document.getElementById("worksYear");
+let yearMarkers = [];
+
+function updateWorksYear() {
+    const page = worksPage.getBoundingClientRect();
+    const threshold = page.top + page.height * .45;
+    const atEnd = worksPage.scrollTop > 0 &&
+        worksPage.scrollTop + worksPage.clientHeight >= worksPage.scrollHeight - 1;
+    let year = yearMarkers[0]?.dataset.year || "";
+    for (const marker of yearMarkers) {
+        if (atEnd || (worksPage.scrollTop > 0 && marker.getBoundingClientRect().top <= threshold)) {
+            year = marker.dataset.year;
+        }
+    }
+    if (worksYear.textContent !== year) worksYear.textContent = year;
+}
+
+if (worksGrid) {
+    alignWorkCards();
+    worksPage.addEventListener("scroll", updateWorksYear, {passive:true});
+    window.addEventListener("resize", alignWorkCards);
+}
+
 const workLightbox = document.getElementById("workLightbox");
 const workLightboxArt = document.getElementById("workLightboxArt");
 const workLightboxImage = document.getElementById("workLightboxImage");
@@ -1220,6 +1464,42 @@ function galleryVideo(media, label) {
 if (workCards.length && workLightbox) {
     const gallery = document.getElementById("workGallery");
     enableGalleryScroll(workLightbox, gallery);
+    const photoObserver = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+            if (!isIntersecting || !gallery.contains(target)) continue;
+            photoObserver.unobserve(target);
+            const path = target.dataset.photo;
+            loadWorkPhoto(target, window.worksMedia?.[path]?.full || path, path);
+        }
+    }, {root:gallery, rootMargin:"0px 35%"});
+
+    function galleryPhoto(image, path, preview) {
+        const media = window.worksMedia?.[path];
+        if (media) {
+            image.width = media.width;
+            image.height = media.height;
+        }
+        if (preview) {
+            image.fetchPriority = "high";
+            if (preview.naturalWidth && media?.thumbnail) {
+                // Let the cached thumbnail paint before requesting the full version.
+                image.onload = () => {
+                    image.classList.add("is-loaded");
+                    loadWorkPhoto(image, media.full || path, path);
+                };
+                image.onerror = () => loadWorkPhoto(image, media.full || path, path);
+                image.src = preview.currentSrc;
+                return;
+            }
+            loadWorkPhoto(image, media?.full || path, path);
+        } else if (media) {
+            image.dataset.photo = path;
+            photoObserver.observe(image);
+        } else {
+            loadWorkPhoto(image, path, path);
+        }
+    }
+
     const videoObserver = new IntersectionObserver(entries => {
         for (const {target, isIntersecting} of entries) {
             if (isIntersecting && workLightbox.classList.contains("open") && gallery.contains(target)) {
@@ -1248,9 +1528,10 @@ if (workCards.length && workLightbox) {
             workLightboxArt.style.backgroundImage = "";
             if (cardImage) {
                 if (work.showCoverInGallery !== false || !details.length) {
-                    workLightboxImage.src = cardImage.src;
-                    workLightboxImage.alt = cardImage.alt || plainWorkCaption(work) || "Obra de Gustavo Poester";
-                    gallery.appendChild(workLightboxImage);
+                    const cover = workLightboxImage.cloneNode(false);
+                    cover.alt = cardImage.alt || plainWorkCaption(work) || "Obra de Gustavo Poester";
+                    galleryPhoto(cover, work.image, cardImage);
+                    gallery.appendChild(cover);
                 }
                 details.forEach((detail, index) => {
                     if (detail.type === "video") {
@@ -1265,7 +1546,7 @@ if (workCards.length && workLightbox) {
                     image.draggable = false;
                     image.alt = localizedText(detail.alt) ||
                         work.title + ": " + sharedTranslations[currentLang].workDetail + " " + (index + 1);
-                    image.src = encodeImagePath(detail.src || detail);
+                    galleryPhoto(image, detail.src || detail);
                     const frame = detail.aspectRatio ? document.createElement("div") : image;
                     frame.className = "work-lightbox-image";
                     if (detail.aspectRatio) {
@@ -1293,19 +1574,7 @@ if (workCards.length && workLightbox) {
 
             }
 
-            workLightboxInfo.innerHTML = "";
-
-            const captionTitle = document.createElement("strong");
-            captionTitle.textContent = work.title || card.dataset.title || "";
-            workLightboxInfo.appendChild(captionTitle);
-
-            const captionInfo = workCaptionParts(work).join(", ");
-
-            if (captionInfo) {
-
-                workLightboxInfo.append(`, ${captionInfo}`);
-
-            }
+            setWorkCaption(workLightboxInfo, work);
 
             if (work.credit) {
                 workLightboxInfo.append(document.createElement("br"), localizedText(work.credit));
@@ -1324,11 +1593,15 @@ if (workCards.length && workLightbox) {
     });
 
     function closeWork() {
+        photoObserver.disconnect();
         videoObserver.disconnect();
         gallery.querySelectorAll("video").forEach(video => video.pause());
         workLightbox.classList.remove("open");
         opener?.focus({preventScroll:true});
         workLightbox.setAttribute("aria-hidden", "true");
+        Promise.allSettled(workLightbox.getAnimations().map(animation => animation.finished)).then(() => {
+            if (!workLightbox.classList.contains("open")) gallery.replaceChildren();
+        });
     }
 
     workLightbox.addEventListener("click", event => {

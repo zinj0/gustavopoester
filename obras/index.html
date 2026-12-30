@@ -25,7 +25,7 @@
 
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../css/style.css?v=galeria-12">
+    <link rel="stylesheet" href="../css/style.css?v=galeria-24">
 
     <!-- Ícones -->
     <script src="https://kit.fontawesome.com/6c59f4f0c8.js" crossorigin="anonymous"></script>
@@ -188,11 +188,14 @@
 
             <div class="works-toolbar">
 
+                <span id="worksYear" class="works-year"></span>
+
                 <fieldset class="works-series">
                         <legend data-i18n="filterSeries">Série:</legend>
                         <label><input type="checkbox" data-filter="series" value="Tortas"> <span data-i18n="seriesCakes">Tortas</span></label>
                         <label><input type="checkbox" data-filter="series" value="Palhaços"> <span data-i18n="seriesClowns">Palhaços</span></label>
                         <label><input type="checkbox" data-filter="series" value="Carrosséis"> <span data-i18n="seriesCarousels">Carrosséis</span></label>
+                        <label><input type="checkbox" data-filter="series" value="Catedral"> <span data-i18n="seriesCathedral">Catedral</span></label>
                         <label><input type="checkbox" data-filter="series" value="Entranhas"> <span data-i18n="seriesEntrails">Entranhas</span></label>
                         <label><input type="checkbox" data-filter="series" value="Enterro"> <span data-i18n="seriesBurialShort">Enterro</span></label>
                         <label><input type="checkbox" data-filter="series" value="Merengues"> <span data-i18n="seriesMeringues">Merengues</span></label>
@@ -214,6 +217,12 @@
                             <label><input type="checkbox" data-filter="year" value="2024"> 2024</label>
                             <label><input type="checkbox" data-filter="year" value="2025"> 2025</label>
                             <label><input type="checkbox" data-filter="year" value="2026"> 2026</label>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend data-i18n="filterExhibitions">Exposições:</legend>
+                            <label><input type="checkbox" data-filter="exhibitions" value="coreomania"> Coreomania (06/26)</label>
+                            <label><input type="checkbox" data-filter="exhibitions" value="enterro"> Enterro (5/26)</label>
                         </fieldset>
 
                         <fieldset>
@@ -317,8 +326,9 @@
 
     <!-- JS -->
 
-    <script src="../data/obras.js?v=acervo-42"></script>
-    <script src="../js/script.js?v=galeria-7"></script>
+    <script src="../data/obras.js?v=acervo-46"></script>
+    <script src="../data/obras-media.js?v=1"></script>
+    <script src="../js/script.js?v=galeria-17"></script>
 
 </body>
 
