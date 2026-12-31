@@ -72,6 +72,7 @@ window.worksCatalog = [
     "dimensions": "70x70x25",
     "completedAt": "",
     "image": "../images/obras/Candelabro/obra.png",
+    "galleryImage": "../images/obras/Candelabro/abertura.webp",
     "details": [
       "../images/obras/Candelabro/detalhe-01.jpeg",
       {
@@ -249,8 +250,7 @@ window.worksCatalog = [
           "en": "Two visitors viewing Jogo do Entrudo at the Coreomania exhibition"
         }
       },
-      "../images/obras/Jogo do Entrudo/detalhe-01.jpeg",
-      "../images/obras/Jogo do Entrudo/obra.png"
+      "../images/obras/Jogo do Entrudo/detalhe-01.jpeg"
     ],
     "orientation": "horizontal",
     "availability": "",
@@ -312,6 +312,7 @@ window.worksCatalog = [
     "dimensions": "40x40x40",
     "completedAt": "24/04/2026",
     "image": "../images/obras/Vela I/obra.png",
+    "galleryImage": "../images/obras/Vela I/abertura.webp",
     "details": [
       {
         "src": "../images/obras/Vela I/entierro-01.jpeg",

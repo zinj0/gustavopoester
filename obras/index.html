@@ -25,7 +25,7 @@
 
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../css/style.css?v=galeria-26">
+    <link rel="stylesheet" href="../css/style.css?v=galeria-31">
 
     <!-- Ícones -->
     <script src="https://kit.fontawesome.com/6c59f4f0c8.js" crossorigin="anonymous"></script>
@@ -262,6 +262,14 @@
     </main>
 
     <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <filter id="vela-white-balance" color-interpolation-filters="sRGB">
+            <feComponentTransfer>
+                <feFuncR type="table" tableValues="0 .22 .445 .68 1"/>
+                <feFuncG type="table" tableValues="0 .26 .53 .79 1"/>
+                <feFuncB type="table" tableValues="0 .33 .63 .83 1"/>
+            </feComponentTransfer>
+            <feColorMatrix type="saturate" values=".48"/>
+        </filter>
         <filter id="catedral-white-balance" color-interpolation-filters="sRGB">
             <feComponentTransfer>
                 <feFuncR type="linear" slope="0.975"/>
@@ -326,9 +334,9 @@
 
     <!-- JS -->
 
-    <script src="../data/obras.js?v=acervo-47"></script>
+    <script src="../data/obras.js?v=acervo-49"></script>
     <script src="../data/obras-media.js?v=1"></script>
-    <script src="../js/script.js?v=galeria-20"></script>
+    <script src="../js/script.js?v=galeria-23"></script>
 
 </body>
 

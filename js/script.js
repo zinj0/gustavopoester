@@ -1461,15 +1461,16 @@ const workLightboxImage = document.getElementById("workLightboxImage");
 const workLightboxInfo = document.getElementById("workLightboxInfo");
 const workLightboxCollection = document.getElementById("workLightboxCollection");
 
-function galleryVideo(media, label) {
+function galleryVideo(media, label, lazy = false) {
     const video = document.createElement("video");
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
     video.draggable = false;
     video.preload = "none";
-    if (media.poster) video.poster = encodeImagePath(media.poster);
-    video.src = encodeImagePath(media.src);
+    const source = lazy ? video.dataset : video;
+    if (media.poster) source.poster = encodeImagePath(media.poster);
+    source.src = encodeImagePath(media.src);
     video.setAttribute("aria-label", localizedText(media.alt) || label);
     return video;
 }
@@ -1497,17 +1498,48 @@ if (workCards.length && workLightbox) {
     });
     worksGrid.querySelectorAll(".work-tv").forEach(screen => screenObserver.observe(screen));
     document.addEventListener("visibilitychange", updateScreens);
+
+    // Fetch in parallel, but reveal visible slides in their gallery order.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let revealTimer;
+    function revealNext() {
+        if (revealTimer || !workLightbox.classList.contains("open")) return;
+        const left = gallery.getBoundingClientRect().left;
+        for (const slide of gallery.children) {
+            if (slide.classList.contains("is-revealed")) continue;
+            // A fast swipe can skip a slide that hasn't been requested yet.
+            if (slide.getBoundingClientRect().right <= left) continue;
+            if (!slide.classList.contains("is-ready")) return;
+            slide.classList.add("is-revealed");
+            if (!reducedMotion.matches && slide.nextElementSibling) {
+                revealTimer = setTimeout(() => {
+                    revealTimer = null;
+                    revealNext();
+                }, 150);
+                return;
+            }
+        }
+    }
+    function readySlide(media) {
+        if (!gallery.contains(media)) return;
+        media.closest(".work-lightbox-image").classList.add("is-ready");
+        revealNext();
+    }
+    gallery.addEventListener("scroll", revealNext, {passive:true});
+
     const photoObserver = new IntersectionObserver(entries => {
         for (const {target, isIntersecting} of entries) {
             if (!isIntersecting || !gallery.contains(target)) continue;
             photoObserver.unobserve(target);
             const path = target.dataset.photo;
-            loadWorkPhoto(target, window.worksMedia?.[path]?.full || path, path);
+            loadWorkPhoto(target, window.worksMedia?.[path]?.full || path, path, () => readySlide(target));
         }
-    }, {root:gallery, rootMargin:"0px 35%"});
+    }, {root:gallery, rootMargin:"0px 5%"});
 
     function galleryPhoto(image, path, preview) {
         const media = window.worksMedia?.[path];
+        const ready = () => readySlide(image);
+        image.addEventListener("load", ready, {once:true});
         if (media) {
             image.width = media.width;
             image.height = media.height;
@@ -1515,36 +1547,58 @@ if (workCards.length && workLightbox) {
         if (preview) {
             image.fetchPriority = "high";
             if (preview.naturalWidth && media?.thumbnail && preview.getAttribute("src") === encodeImagePath(media.thumbnail)) {
-                // Let the cached thumbnail paint before requesting the full version.
-                image.onload = () => {
-                    image.classList.add("is-loaded");
-                    loadWorkPhoto(image, media.full || path, path);
-                };
-                image.onerror = () => loadWorkPhoto(image, media.full || path, path);
+                // Reuse the decoded grid image until the larger photo is ready.
                 image.src = preview.currentSrc;
+                requestAnimationFrame(() => {
+                    if (gallery.contains(image) && workLightbox.classList.contains("open")) {
+                        loadWorkPhoto(image, media.full || path, path, ready);
+                    }
+                });
                 return;
             }
-            loadWorkPhoto(image, media?.full || path, path);
+            loadWorkPhoto(image, media?.full || path, path, ready);
         } else if (media) {
+            image.fetchPriority = "low";
             image.dataset.photo = path;
             photoObserver.observe(image);
         } else {
-            loadWorkPhoto(image, path, path);
+            loadWorkPhoto(image, path, path, ready);
         }
     }
 
     const videoObserver = new IntersectionObserver(entries => {
-        for (const {target, isIntersecting} of entries) {
+        for (const {target, isIntersecting, intersectionRatio} of entries) {
             if (isIntersecting && workLightbox.classList.contains("open") && gallery.contains(target)) {
-                target.play().catch(() => {});
-            } else {
-                target.pause();
+                if (target.dataset.poster && !target.poster) {
+                    const poster = new Image();
+                    poster.onload = poster.onerror = () => readySlide(target);
+                    target.poster = poster.src = target.dataset.poster;
+                }
+                // A sliver of the next slide should only load its poster.
+                if (intersectionRatio >= .15) {
+                    if (!target.hasAttribute("src")) target.src = target.dataset.src;
+                    target.play().catch(() => {});
+                    continue;
+                }
             }
+            target.pause();
         }
-    }, {root:gallery});
+    }, {root:gallery, threshold:[0, .15]});
     let opener;
 
     workCards.forEach(card => {
+
+        // These covers are different from the grid image and aren't cached yet.
+        const {galleryImage, tvPreview, image} = card.workData;
+        if (galleryImage || tvPreview) {
+            const path = galleryImage || image;
+            const warmCover = () => {
+                const photo = new Image();
+                photo.src = encodeImagePath(window.worksMedia?.[path]?.full || path);
+            };
+            card.addEventListener("pointerenter", warmCover, {once:true});
+            card.addEventListener("focus", warmCover, {once:true});
+        }
 
         card.addEventListener("click", () => {
 
@@ -1563,16 +1617,23 @@ if (workCards.length && workLightbox) {
                 if (work.showCoverInGallery !== false || !details.length) {
                     const cover = workLightboxImage.cloneNode(false);
                     cover.alt = cardImage.alt || plainWorkCaption(work) || "Obra de Gustavo Poester";
-                    galleryPhoto(cover, work.image, cardImage);
+                    galleryPhoto(cover, work.galleryImage || work.image, cardImage);
                     gallery.appendChild(cover);
                 }
                 details.forEach((detail, index) => {
                     if (detail.type === "video") {
-                        const video = galleryVideo(detail, work.title);
+                        const video = galleryVideo(detail, work.title, true);
                         video.className = "work-lightbox-image";
+                        video.addEventListener("loadeddata", () => readySlide(video), {once:true});
+                        video.addEventListener("error", () => readySlide(video), {once:true});
                         if (detail.aspectRatio) video.style.aspectRatio = detail.aspectRatio;
                         gallery.appendChild(video);
-                        videoObserver.observe(video);
+                        // Let the opening photo paint before starting visible videos.
+                        requestAnimationFrame(() => requestAnimationFrame(() => {
+                            if (gallery.contains(video) && workLightbox.classList.contains("open")) {
+                                videoObserver.observe(video);
+                            }
+                        }));
                         return;
                     }
                     const image = new Image();
@@ -1627,6 +1688,8 @@ if (workCards.length && workLightbox) {
     });
 
     function closeWork() {
+        clearTimeout(revealTimer);
+        revealTimer = null;
         photoObserver.disconnect();
         videoObserver.disconnect();
         gallery.querySelectorAll("video").forEach(video => video.pause());

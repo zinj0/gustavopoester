@@ -1226,20 +1226,26 @@ body{
     opacity:1;
     visibility:visible;
     pointer-events:auto;
-    transition:opacity .18s;
+    transition:opacity .09s ease-out;
+}
+
+.work-gallery > .work-lightbox-image:not(.is-revealed){
+    opacity:0;
 }
 
 @media(prefers-reduced-motion:no-preference){
     .work-tv,
-    .work-card img,
-    .work-gallery img{
+    .work-card img{
         opacity:0;
         transition:opacity .24s ease-out;
     }
 
-    .work-card img.is-loaded,
-    .work-gallery img.is-loaded{
+    .work-card img.is-loaded{
         opacity:1;
+    }
+
+    .work-gallery > .work-lightbox-image{
+        transition:opacity .18s ease-out;
     }
 }
 
@@ -1311,8 +1317,7 @@ body{
     align-self:center;
 }
 
-.work-gallery[data-title="Jogo do Entrudo"],
-.work-gallery[data-title="Vela I"]{
+.work-gallery[data-title="Jogo do Entrudo"]{
     background:white;
 }
 
@@ -1320,13 +1325,17 @@ body{
     height:min(76dvh,102.5vw);
 }
 
-/* Keep the rightmost 90% of the 4:3 cover. */
+.work-gallery[data-title="Candelabro"] #workLightboxImage{
+    aspect-ratio:3 / 4;
+}
+
 .work-gallery[data-title="Vela I"] #workLightboxImage{
-    aspect-ratio:6 / 5;
-    height:min(76dvh,68.333vw);
+    aspect-ratio:1;
+    height:min(76dvh,82vw);
     align-self:center;
     object-fit:cover;
-    object-position:right center;
+    object-position:center 52%;
+    filter:url(#vela-white-balance);
 }
 
 .work-lightbox-image > img{
